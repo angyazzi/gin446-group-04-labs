@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campus Cafe - component page</title>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="index.html"><img src="../assets/logo.svg" alt="" width="34" height="34"><span>Campus Caf&eacute;</span></a>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="components.html" aria-current="page">Components</a></li>
+      <li><a href="#">Menu</a></li>
+      <li><a href="#">Contact</a></li>
+    </ul>
+  </nav>
+</header>
+<section class="hero">
+  <h1>Component library</h1>
+  <p>Buttons, alerts, badges, a table and a form share one style sheet.</p>
+</section>
+<div class="page">
+  <main class="components">
+    <div>
+      <section class="panel">
+        <h2>Buttons</h2>
+        <a class="btn btn-primary" href="#">Order now</a>
+        <a class="btn btn-outline" href="#">See menu</a>
+      </section>
+      <section class="panel">
+        <h2>Alerts <span class="badge">3 types</span></h2>
+        <p class="alert alert-info">Free Wi-Fi: ask at the counter.</p>
+        <p class="alert alert-success">Your order is ready.</p>
+        <p class="alert alert-warn">Closing early on Friday.</p>
+      </section>
+      <section class="panel">
+        <h2>Menu prices</h2>
+        <table class="table">
+          <thead><tr><th>Drink</th><th>Size</th><th>Price</th></tr></thead>
+          <tbody>
+            <tr><td>Espresso</td><td>Small</td><td>$2.00</td></tr>
+            <tr><td>Latte</td><td>Medium</td><td>$3.40</td></tr>
+            <tr><td>Cold brew</td><td>Large</td><td>$3.50</td></tr>
+            <tr><td>Chai</td><td>Medium</td><td>$3.20</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+    <div>
+      <section class="panel form">
+        <h2>Pre-order form</h2>
+        <form action="#">
+          <label for="name">Name</label>
+          <input type="text" id="name" name="name" placeholder="Your name">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" placeholder="you@example.com">
+          <label for="drink">Drink</label>
+          <select id="drink" name="drink"><option>Latte</option><option>Cold brew</option><option>Chai</option></select>
+          <label for="note">Note</label>
+          <textarea id="note" name="note" rows="3">Oat milk, please.</textarea>
+          <button class="btn btn-primary" type="submit">Send order</button>
+        </form>
+      </section>
+    </div>
+  </main>
+</div>
+<footer class="site-footer"><p>&copy; 2026 Campus Caf&eacute; &middot; Building C</p></footer>
+</body>
+</html>

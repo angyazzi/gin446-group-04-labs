@@ -1,0 +1,27 @@
+/* Lab 06 page styles (rebuilt: the course starter CSS was not available) */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Arial, Helvetica, sans-serif; line-height: 1.5; color: #1b1e3f; background: #f6f7fb; }
+.page { max-width: 640px; margin: 0 auto; padding: 32px 20px 48px; }
+h1 { margin: 0 0 4px; }
+.intro { margin: 0 0 20px; color: #5f6486; }
+fieldset { margin: 0 0 16px; padding: 14px 18px 18px; background: #fff; border: 1px solid #dfe3f3; border-radius: 10px; }
+legend { font-weight: 700; color: #4451c8; padding: 0 6px; }
+label, .label { display: block; font-weight: 700; margin: 12px 0 4px; }
+small { font-weight: 400; color: #5f6486; }
+input[type="text"], input[type="email"], input[type="number"], select, textarea {
+  width: 100%; padding: 9px 10px; font: inherit; border: 1px solid #c8cde4; border-radius: 8px; background: #fff;
+}
+.options { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.options label, label.inline { display: flex; align-items: center; gap: 6px; font-weight: 400; margin: 4px 0; }
+button { padding: 11px 22px; font: inherit; font-weight: 700; color: #fff; background: #4451c8; border: 0; border-radius: 8px; cursor: pointer; }
+button:hover { background: #343fa8; }
+button.secondary { color: #1b1e3f; background: #e4e7f5; }
+.hidden { display: none; }
+.review { display: none; background: #fff; border: 2px solid #4451c8; border-radius: 12px; padding: 20px 22px; }
+.review.open { display: block; }
+.review h2 { margin: 0 0 4px; }
+.review dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; margin: 16px 0 20px; }
+.review dt { font-weight: 700; }
+.review dd { margin: 0; overflow-wrap: anywhere; }
+.buttons { display: flex; gap: 10px; }
+@media (max-width: 480px) { .review dl { grid-template-columns: 1fr; } .review dd { margin-bottom: 8px; } }

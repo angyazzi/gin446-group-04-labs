@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 05 – Five-Question JavaScript Quiz | GIN446</title>
+<meta name="description" content="GIN446 – Web Programming lab reports – Angy Azzi">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script><script>window.addEventListener("DOMContentLoaded",()=>{if(window.hljs)document.querySelectorAll("pre code[class*=language-]").forEach(e=>hljs.highlightElement(e));});</script>
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <a class="home" href="../../index.html">GIN446 <span>· Web Programming</span></a>
+  <nav aria-label="Site"><a href="../../index.html#labs">All labs</a></nav>
+</div></header>
+<main>
+<section class="lab-head"><div class="wrap">
+  <p class="crumb"><a href="../../index.html">← All labs</a></p>
+  <p class="num">Lab 05</p>
+  <h1>Five-Question JavaScript Quiz</h1>
+  <p class="summary">Questions stored as objects in an array, rendered with template strings and loops, then scored with a per-question correction.</p>
+  <ul class="meta"><li><strong>Chapter 6 · JavaScript 1</strong></li><li>Group work: Dia Maria Dekess, Elsa Bou Kheir, Angy Azzi</li></ul>
+  <div class="actions"><a class="btn primary" href="demo/index.html" target="_blank" rel="noopener">Take the quiz ↗</a></div>
+</div></section>
+<div class="wrap layout">
+  <aside class="toc"><p>On this page</p><ol><li><a href="#what-was-built">What was built</a></li><li><a href="#tasks">Tasks</a></li><li><a href="#source-files">Source files</a></li></ol></aside>
+  <article class="report">
+<h2 id="what-was-built">What was built</h2>
+<p>A five-question quiz on the basics of Chapter 6, built from a JavaScript array of question objects. The page renders every question as radio buttons, then <strong>Check my answers</strong> shows the score, a message and a correction line for each question. Group work: Dia Maria Dekess, Elsa Bou Kheir and Angy Azzi.</p>
+<div class="preview">
+  <div class="preview-bar">
+    <div class="dots"><i></i><i></i><i></i></div>
+    <div class="sizes" role="group" aria-label="Preview width">
+      <button type="button" data-width="100%" aria-pressed="true">Desktop</button>
+      <button type="button" data-width="768" aria-pressed="false">Tablet</button>
+      <button type="button" data-width="375" aria-pressed="false">Phone</button>
+    </div>
+    <a href="demo/index.html" target="_blank" rel="noopener">Open in a new tab ↗</a>
+  </div>
+  <div class="preview-stage"><iframe src="demo/index.html" title="Live demo: Five-Question JavaScript Quiz" loading="lazy"></iframe></div>
+</div>
+<h2 id="tasks">Tasks</h2>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Task</th>
+<th>Function</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1 – The questions</td>
+<td><code>questions</code> array</td>
+<td>5 objects <code>{ question, choices, answer }</code>; two have <code>answer: 0</code>, as required</td>
+</tr>
+<tr class="even">
+<td>2 – One question</td>
+<td><code>buildQuestionHTML(q, index)</code></td>
+<td>Template string plus a loop over <code>q.choices</code>; radios named <code>"q" + index</code> with the choice index as value</td>
+</tr>
+<tr class="odd">
+<td>3 – The whole quiz</td>
+<td><code>renderQuiz()</code></td>
+<td>Concatenates every question’s HTML and shows it with <code>showInPage("quiz", html)</code></td>
+</tr>
+<tr class="even">
+<td>4 – The score</td>
+<td><code>calculateScore()</code></td>
+<td>Compares <code>getSelectedAnswer(i)</code> with <code>questions[i].answer</code> using <code>===</code></td>
+</tr>
+<tr class="odd">
+<td>5 – The message</td>
+<td><code>getMessage(score)</code></td>
+<td>5 → “Excellent!”, 3–4 → “Good job…”, 0–2 → “Review Chapter 6…”</td>
+</tr>
+<tr class="even">
+<td>6 – Submit</td>
+<td><code>submitQuiz()</code></td>
+<td>Score, message, and one line per question: correct, incorrect (with both answers) or not answered</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-js">function buildQuestionHTML(q, index) {
+  let html = &quot;&quot;;
+  html += `&lt;div class=&quot;question&quot;&gt;`;
+  html += `&lt;p class=&quot;question-text&quot;&gt;${index + 1}. ${q.question}&lt;/p&gt;`;
+  for (let i = 0; i &lt; q.choices.length; i++) {
+    html += `&lt;label class=&quot;choice&quot;&gt;&lt;input type=&quot;radio&quot; name=&quot;q${index}&quot; value=&quot;${i}&quot;&gt; ${q.choices[i]}&lt;/label&gt;`;
+  }
+  html += `&lt;/div&gt;`;
+  return html;
+}</code></pre>
+<p><code>getSelectedAnswer(i)</code> returns <code>undefined</code> for an unanswered question, so <code>submitQuiz()</code> checks for that first, then compares with <code>===</code>. That way a missing answer is never counted as wrong, and the number <code>0</code> is never mistaken for “no answer”.</p>
+<div class="callout note">
+<p>
+Only <code>lab05.js</code> was in the files, so the demo’s HTML and CSS were rebuilt to match the IDs and classes the script uses. The JavaScript is the submitted file, unchanged apart from removing student ID numbers from the header comment.
+</p>
+</div>
+<h2 id="source-files">Source files</h2>
+<details class="src"><summary>lab05.js <span>186 lines · <a href="demo/lab05.js">raw</a></span></summary>
+<pre><code class="language-javascript">/* =========================================================================
+   GIN446 – Web Programming · Chapter 6 - JavaScript Part 1
+   Lab05 (60 min): build a 5-question quiz with JavaScript
+
+   Student names : Dia Maria Dekess
+                   Elsa Bou Kheir
+                   Angy Azzi
+
+   Rules: 
+   Work in PART 1. Do not modify PART 2 (provided helpers).
+   Test often: save, reload the page (F5) and read the console (F12).
+   ========================================================================= */
+
+
+/* =========================================================================
+   PART 1 – YOUR CODE
+   ========================================================================= */
+
+/* TASK 1 – The questions (10 min)
+   Each question is an object with 3 properties:
+     question : the text of the question            (string)
+     choices  : the 4 possible answers               (array of strings)
+     answer   : the INDEX of the correct choice      (number: 0, 1, 2 or 3)
+   The first question is given. Add 4 questions (5 in total) about the
+   basics of Chapter 6. At least one question must have answer: 0.        */
+const questions = [
+  {
+    question: &quot;Which keyword declares a variable that cannot be reassigned?&quot;,
+    choices: [&quot;var&quot;, &quot;let&quot;, &quot;const&quot;, &quot;static&quot;],
+    answer: 2,
+  },
+  {
+    question: &#x27;What is the result of &quot;5&quot; + 2 in JavaScript?&#x27;,
+    choices: [&quot;7&quot;, &#x27;&quot;52&quot;&#x27;, &quot;NaN&quot;, &quot;An error&quot;],
+    answer: 1,
+  },
+  {
+    question: &quot;Which operator compares both the value AND the type?&quot;,
+    choices: [&quot;=&quot;, &quot;==&quot;, &quot;===&quot;, &quot;!=&quot;],
+    answer: 2,
+  },
+  {
+    question: &quot;Which array method adds an element at the end of an array?&quot;,
+    choices: [&quot;push()&quot;, &quot;pop()&quot;, &quot;shift()&quot;, &quot;slice()&quot;],
+    answer: 0,
+  },
+  {
+    question: &#x27;What does typeof &quot;hello&quot; return?&#x27;,
+    choices: [&quot;string&quot;, &quot;number&quot;, &quot;object&quot;, &quot;undefined&quot;],
+    answer: 0,
+  },
+];
+
+
+/* TASK 2 – The HTML of ONE question (12 min)
+   Return a string with the HTML of question number `index` (0 for the first).
+   Use a template string and a loop over q.choices. Expected HTML for index 0:
+
+   &lt;div class=&quot;question&quot;&gt;
+     &lt;p class=&quot;question-text&quot;&gt;1. Which keyword declares ... reassigned?&lt;/p&gt;
+     &lt;label class=&quot;choice&quot;&gt;&lt;input type=&quot;radio&quot; name=&quot;q0&quot; value=&quot;0&quot;&gt; var&lt;/label&gt;
+     &lt;label class=&quot;choice&quot;&gt;&lt;input type=&quot;radio&quot; name=&quot;q0&quot; value=&quot;1&quot;&gt; let&lt;/label&gt;
+     &lt;label class=&quot;choice&quot;&gt;&lt;input type=&quot;radio&quot; name=&quot;q0&quot; value=&quot;2&quot;&gt; const&lt;/label&gt;
+     &lt;label class=&quot;choice&quot;&gt;&lt;input type=&quot;radio&quot; name=&quot;q0&quot; value=&quot;3&quot;&gt; static&lt;/label&gt;
+   &lt;/div&gt;
+
+   Important: every radio button of question i has name=&quot;q&quot; + i,
+   and its value is the index of the choice.                              */
+function buildQuestionHTML(q, index) {
+  let html = &quot;&quot;;
+  html += `&lt;div class=&quot;question&quot;&gt;`;
+  html += `&lt;p class=&quot;question-text&quot;&gt;${index + 1}. ${q.question}&lt;/p&gt;`;
+  for (let i = 0; i &lt; q.choices.length; i++) {
+    html += `&lt;label class=&quot;choice&quot;&gt;&lt;input type=&quot;radio&quot; name=&quot;q${index}&quot; value=&quot;${i}&quot;&gt; ${q.choices[i]}&lt;/label&gt;`;
+  }
+  html += `&lt;/div&gt;`;
+  return html;
+}
+
+
+/* TASK 3 – The whole quiz (8 min)
+   Loop over the questions, add the HTML of each one to a string,
+   then display it with the provided helper:  showInPage(&quot;quiz&quot;, html);   */
+function renderQuiz() {
+  let html = &quot;&quot;;
+  for (let i = 0; i &lt; questions.length; i++) {
+    html += buildQuestionHTML(questions[i], i);
+  }
+  showInPage(&quot;quiz&quot;, html);
+}
+
+
+/* TASK 4 – The score (10 min)
+   Return the number of correct answers.
+   getSelectedAnswer(i) (provided) returns the index of the choice selected
+   for question i, or undefined if the question was not answered.          */
+function calculateScore() {
+  let score = 0;
+  for (let i = 0; i &lt; questions.length; i++) {
+    if (getSelectedAnswer(i) === questions[i].answer) {
+      score++;
+    }
+  }
+  return score;
+}
+
+
+/* TASK 5 – The message (5 min)
+   Return:  5      → &quot;Excellent! You master the basics.&quot;
+            3 or 4 → &quot;Good job, review the questions you missed.&quot;
+            0 to 2 → &quot;Review Chapter 6 and try again.&quot;                    */
+function getMessage(score) {
+  if (score === 5) {
+    return &quot;Excellent! You master the basics.&quot;;
+  } else if (score &gt;= 3) {
+    return &quot;Good job, review the questions you missed.&quot;;
+  } else {
+    return &quot;Review Chapter 6 and try again.&quot;;
+  }
+}
+
+
+/* TASK 6 – Submit: show the score and the correction (10 min)
+   Called when the user clicks &quot;Check my answers&quot; (see index.html).
+   Build a string with:
+     &lt;p class=&quot;score&quot;&gt;Score: 3 / 5&lt;/p&gt;
+     &lt;p class=&quot;message&quot;&gt;Good job, review the questions you missed.&lt;/p&gt;
+   then ONE line per question, for example:
+     &lt;p class=&quot;line correct&quot;&gt;1. Correct – const&lt;/p&gt;
+     &lt;p class=&quot;line wrong&quot;&gt;2. Incorrect – your answer: 7 · correct answer: &quot;52&quot;&lt;/p&gt;
+     &lt;p class=&quot;line unanswered&quot;&gt;3. Not answered – correct answer: ===&lt;/p&gt;
+   and display it with:  showInPage(&quot;result&quot;, html);                       */
+function submitQuiz() {
+  const score = calculateScore();
+  let html = `&lt;p class=&quot;score&quot;&gt;Score: ${score} / ${questions.length}&lt;/p&gt;`;
+  html += `&lt;p class=&quot;message&quot;&gt;${getMessage(score)}&lt;/p&gt;`;
+
+  for (let i = 0; i &lt; questions.length; i++) {
+    const q = questions[i];
+    const selected = getSelectedAnswer(i);
+    const correctText = q.choices[q.answer];
+
+    if (selected === undefined) {
+      html += `&lt;p class=&quot;line unanswered&quot;&gt;${i + 1}. Not answered – correct answer: ${correctText}&lt;/p&gt;`;
+    } else if (selected === q.answer) {
+      html += `&lt;p class=&quot;line correct&quot;&gt;${i + 1}. Correct – ${correctText}&lt;/p&gt;`;
+    } else {
+      html += `&lt;p class=&quot;line wrong&quot;&gt;${i + 1}. Incorrect – your answer: ${q.choices[selected]} · correct answer: ${correctText}&lt;/p&gt;`;
+    }
+  }
+
+  showInPage(&quot;result&quot;, html);
+}
+
+
+/* =========================================================================
+   PART 2 – PROVIDED HELPERS (DOM, studied in Chapter 7) – DO NOT MODIFY
+   ========================================================================= */
+
+// Writes an HTML string inside the element that has this id.
+function showInPage(id, html) {
+  const element = document.getElementById(id);
+  if (html === undefined || html === &quot;&quot;) {
+    element.innerHTML = `&lt;p class=&quot;hint&quot;&gt;Nothing to display in #${id} yet. ` +
+      `Check that your function builds the HTML string and passes it to showInPage().&lt;/p&gt;`;
+    console.info(`showInPage(&quot;${id}&quot;) received an empty string.`);
+    return;
+  }
+  element.innerHTML = html;
+}
+
+// Returns the index of the radio button checked for question i, or undefined.
+function getSelectedAnswer(i) {
+  const checked = document.querySelector(`input[name=&quot;q${i}&quot;]:checked`);
+  if (checked === null) {
+    return undefined;
+  }
+  return Number(checked.value);
+}
+
+// Starts the quiz when the page is loaded.
+renderQuiz();
+if (document.getElementById(&quot;quiz&quot;).innerHTML === &quot;&quot;) {
+  showInPage(&quot;quiz&quot;, &quot;&quot;);
+}
+</code></pre></details>
+
+<nav class="pager" aria-label="Other labs"><a class="prev" href="../ch06-sum/index.html"><small>← Ch06 Exercise</small>Sum of Two Numbers</a><a class="next" href="../lab06-form-review/index.html"><small>Lab 06 →</small>Review Before You Submit</a></nav>
+  </article>
+</div>
+</main>
+<footer class="site"><div class="wrap">
+  <span>GIN446 – Web Programming · Fall 2026 (202710)</span>
+  <span>Angy Azzi</span>
+</div></footer>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

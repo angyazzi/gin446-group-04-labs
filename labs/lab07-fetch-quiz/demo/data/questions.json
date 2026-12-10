@@ -1,0 +1,42 @@
+[
+  {
+    "question": "What does fetch() return?",
+    "choices": ["The response body as text", "A Promise", "A JSON object", "Nothing (undefined)"],
+    "answer": 1
+  },
+  {
+    "question": "Which property is true only when the HTTP status is between 200 and 299?",
+    "choices": ["response.status", "response.ok", "response.success", "response.done"],
+    "answer": 1
+  },
+  {
+    "question": "Which method turns the body of a Response into a JavaScript object?",
+    "choices": ["response.json()", "JSON.stringify()", "response.text()", "JSON.object()"],
+    "answer": 0
+  },
+  {
+    "question": "Promise.all([p1, p2]) is fulfilled when…",
+    "choices": ["the first promise is fulfilled", "both promises are fulfilled", "at least one promise is rejected", "after a fixed delay"],
+    "answer": 1
+  },
+  {
+    "question": "What does localStorage store?",
+    "choices": ["Strings only", "Any JavaScript object", "Numbers only", "Functions"],
+    "answer": 0
+  },
+  {
+    "question": "Which keyword can only be used inside an async function (or a module)?",
+    "choices": ["then", "await", "yield", "return"],
+    "answer": 1
+  },
+  {
+    "question": "",
+    "choices": ["broken entry: empty question text", "kept on purpose to test validateQuestion()"],
+    "answer": 0
+  },
+  {
+    "question": "What does JSON.parse('{\"a\": 1}') return?",
+    "choices": ["An object { a: 1 }", "The string '{\"a\": 1}'"],
+    "answer": 5
+  }
+]

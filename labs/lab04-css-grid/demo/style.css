@@ -1,0 +1,95 @@
+/* ===== Base ===== */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.5;
+  color: #222;
+  background: #f4f6f8;
+}
+
+header {
+  background: #1e3a5f;
+  color: #fff;
+  padding: 20px;
+  text-align: center;
+}
+
+header h1 {
+  margin: 0;
+}
+
+/* ===== Navigation: Flexbox (one-dimensional row of links) ===== */
+nav {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;          /* links wrap instead of overflowing on small screens */
+  gap: 10px;
+  background: #2c5282;
+  padding: 10px;
+}
+
+nav a {
+  color: #fff;
+  text-decoration: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+}
+
+nav a:hover {
+  background: #1e3a5f;
+}
+
+/* ===== Cards: CSS Grid (two-dimensional rows x columns) ===== */
+.cards {
+  display: grid;                          /* .cards = grid container */
+  grid-template-columns: repeat(3, 1fr);  /* desktop: 3 equal columns */
+  gap: 20px;                              /* space between rows and columns */
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.card {                                   /* each .card = grid item */
+  background: #fff;
+  border: 1px solid #d0d7de;
+  border-radius: 8px;
+  padding: 20px;
+}
+
+.card h2 {
+  margin-top: 0;
+  color: #1e3a5f;
+}
+
+footer {
+  text-align: center;
+  padding: 20px;
+  background: #1e3a5f;
+  color: #fff;
+}
+
+/* ===== Responsive ===== */
+
+/* Tablet: 2 columns */
+@media (max-width: 1024px) {
+  .cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Mobile: 1 column */
+@media (max-width: 600px) {
+  .cards {
+    grid-template-columns: 1fr;
+    padding: 12px;
+  }
+
+  nav {
+    flex-direction: column;
+    align-items: center;
+  }
+}

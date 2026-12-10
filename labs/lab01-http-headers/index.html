@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 01 – HTTP Request and Response Headers | GIN446</title>
+<meta name="description" content="GIN446 – Web Programming lab reports – Angy Azzi">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script><script>window.addEventListener("DOMContentLoaded",()=>{if(window.hljs)document.querySelectorAll("pre code[class*=language-]").forEach(e=>hljs.highlightElement(e));});</script>
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <a class="home" href="../../index.html">GIN446 <span>· Web Programming</span></a>
+  <nav aria-label="Site"><a href="../../index.html#labs">All labs</a></nav>
+</div></header>
+<main>
+<section class="lab-head"><div class="wrap">
+  <p class="crumb"><a href="../../index.html">← All labs</a></p>
+  <p class="num">Lab 01</p>
+  <h1>HTTP Request and Response Headers</h1>
+  <p class="summary">Reading the status line, request headers, response headers and JSON payload of a request to httpbin.org in the DevTools Network tab.</p>
+  <ul class="meta"><li><strong>HTTP</strong></li><li>Angy Azzi</li></ul>
+  <div class="actions"></div>
+</div></section>
+<div class="wrap layout">
+  <aside class="toc"><p>On this page</p><ol><li><a href="#objective">Objective</a></li><li><a href="#exercise-1.1-request-headers">Exercise 1.1 – Request headers</a></li><li><a href="#exercise-1.2-response-line-and-headers">Exercise 1.2 – Response line and headers</a></li><li><a href="#summary-of-answers">Summary of answers</a></li></ol></aside>
+  <article class="report">
+<h2 id="objective">Objective</h2>
+<p>Use the DevTools <strong>Network</strong> tab to read the status line, the request and response headers, and the response payload of a request to <code>https://httpbin.org/get</code>.</p>
+<h2 id="exercise-1.1-request-headers">Exercise 1.1 – Request headers</h2>
+<p>Steps: opened DevTools (F12) → <strong>Network</strong> tab with recording on → went to <code>https://httpbin.org/get</code> → selected the request named <code>get</code> → <strong>Headers</strong> sub-tab.</p>
+<h3 id="general-section">General section</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Request URL</td>
+<td><code>https://httpbin.org/get</code></td>
+</tr>
+<tr class="even">
+<td>Request Method</td>
+<td><code>GET</code></td>
+</tr>
+<tr class="odd">
+<td>Status Code</td>
+<td><code>200 OK</code></td>
+</tr>
+<tr class="even">
+<td>Referrer Policy</td>
+<td><code>strict-origin-when-cross-origin</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="request-headers-main-ones">Request headers (main ones)</h3>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Header</th>
+<th>Value / meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Host</code></td>
+<td><code>httpbin.org</code></td>
+</tr>
+<tr class="even">
+<td><code>Accept</code></td>
+<td><code>text/html,application/xhtml+xml,...</code>: the browser asks for a web page first</td>
+</tr>
+<tr class="odd">
+<td><code>Accept-Encoding</code></td>
+<td><code>gzip, deflate, br, zstd</code>: compression formats the browser accepts</td>
+</tr>
+<tr class="even">
+<td><code>Accept-Language</code></td>
+<td>the browser’s language, e.g. <code>en-US,en;q=0.9</code></td>
+</tr>
+<tr class="odd">
+<td><code>Upgrade-Insecure-Requests</code></td>
+<td><code>1</code></td>
+</tr>
+<tr class="even">
+<td><code>User-Agent</code></td>
+<td>see below</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="reading-the-user-agent">Reading the User-Agent</h3>
+<p>Example (Chrome on Windows):</p>
+<pre><code class="language-plaintext">Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36</code></pre>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Part</th>
+<th>What it reports</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Windows NT 10.0; Win64; x64</code></td>
+<td>OS: Windows 10/11, 64-bit</td>
+</tr>
+<tr class="even">
+<td><code>AppleWebKit/537.36 (KHTML, like Gecko)</code></td>
+<td>rendering engine family (kept for compatibility)</td>
+</tr>
+<tr class="odd">
+<td><code>Chrome/131.0.0.0</code></td>
+<td>browser: Google Chrome, version 131</td>
+</tr>
+<tr class="even">
+<td><code>Mozilla/5.0</code>, <code>Safari/537.36</code></td>
+<td>legacy tokens kept for compatibility, not the real browser</td>
+</tr>
+</tbody>
+</table></div>
+<p>The exact string depends on the browser, version and OS used for the capture.</p>
+<h2 id="exercise-1.2-response-line-and-headers">Exercise 1.2 – Response line and headers</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Header</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Content-Type</code></td>
+<td><code>application/json</code></td>
+</tr>
+<tr class="even">
+<td><code>Content-Length</code></td>
+<td>size of the body in bytes</td>
+</tr>
+<tr class="odd">
+<td><code>Server</code></td>
+<td><code>gunicorn/19.9.0</code></td>
+</tr>
+<tr class="even">
+<td><code>Access-Control-Allow-Origin</code></td>
+<td><code>*</code></td>
+</tr>
+<tr class="odd">
+<td><code>Access-Control-Allow-Credentials</code></td>
+<td><code>true</code></td>
+</tr>
+<tr class="even">
+<td><code>Date</code></td>
+<td>date and time of the response</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>What format is the server returning?</strong> JSON (<code>Content-Type: application/json</code>).</p>
+<h3 id="response-sub-tab-payload">Response sub-tab (payload)</h3>
+<p>The server sends back a JSON object that echoes the request it received:</p>
+<pre><code class="language-json">{
+  &quot;args&quot;: {},
+  &quot;headers&quot;: {
+    &quot;Accept&quot;: &quot;text/html,application/xhtml+xml,...&quot;,
+    &quot;Accept-Encoding&quot;: &quot;gzip, deflate, br, zstd&quot;,
+    &quot;Accept-Language&quot;: &quot;en-US,en;q=0.9&quot;,
+    &quot;Host&quot;: &quot;httpbin.org&quot;,
+    &quot;User-Agent&quot;: &quot;Mozilla/5.0 (Windows NT 10.0; Win64; x64) ...&quot;
+  },
+  &quot;origin&quot;: &quot;&lt;your public IP address&gt;&quot;,
+  &quot;url&quot;: &quot;https://httpbin.org/get&quot;
+}</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>args</code></td>
+<td>query-string parameters (empty: the URL has none)</td>
+</tr>
+<tr class="even">
+<td><code>headers</code></td>
+<td>the request headers the browser sent</td>
+</tr>
+<tr class="odd">
+<td><code>origin</code></td>
+<td>the client’s public IP address</td>
+</tr>
+<tr class="even">
+<td><code>url</code></td>
+<td>the URL that was requested</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="summary-of-answers">Summary of answers</h2>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Question</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Request URL</td>
+<td><code>https://httpbin.org/get</code></td>
+</tr>
+<tr class="even">
+<td>Request Method</td>
+<td><code>GET</code></td>
+</tr>
+<tr class="odd">
+<td>Status Code</td>
+<td><code>200 OK</code></td>
+</tr>
+<tr class="even">
+<td>Browser and OS in User-Agent</td>
+<td>the capturing browser and OS, e.g. Chrome 131 on Windows 10/11 64-bit</td>
+</tr>
+<tr class="odd">
+<td>Format returned by the server</td>
+<td>JSON (<code>application/json</code>)</td>
+</tr>
+<tr class="even">
+<td>Response payload</td>
+<td>JSON echo of the request: <code>args</code>, <code>headers</code>, <code>origin</code>, <code>url</code></td>
+</tr>
+</tbody>
+</table></div>
+
+<nav class="pager" aria-label="Other labs"><a class="next" href="../lab02-http-methods/index.html"><small>Lab 02 →</small>HTTP Methods with CRUDCRUD</a></nav>
+  </article>
+</div>
+</main>
+<footer class="site"><div class="wrap">
+  <span>GIN446 – Web Programming · Fall 2026 (202710)</span>
+  <span>Angy Azzi</span>
+</div></footer>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

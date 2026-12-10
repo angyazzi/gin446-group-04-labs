@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 08 – Never Trust the Browser: Server-Side Validation | GIN446</title>
+<meta name="description" content="GIN446 – Web Programming lab reports – Angy Azzi">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script><script>window.addEventListener("DOMContentLoaded",()=>{if(window.hljs)document.querySelectorAll("pre code[class*=language-]").forEach(e=>hljs.highlightElement(e));});</script>
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <a class="home" href="../../index.html">GIN446 <span>· Web Programming</span></a>
+  <nav aria-label="Site"><a href="../../index.html#labs">All labs</a></nav>
+</div></header>
+<main>
+<section class="lab-head"><div class="wrap">
+  <p class="crumb"><a href="../../index.html">← All labs</a></p>
+  <p class="num">Lab 08</p>
+  <h1>Never Trust the Browser: Server-Side Validation</h1>
+  <p class="summary">Proving that browser checks can be bypassed, then validating every field in Python with Flask, refilling the form with errors, and deploying on Render.</p>
+  <ul class="meta"><li><strong>Chapter 9 · Python + Flask</strong></li><li>Angy Azzi</li></ul>
+  <div class="actions"><a class="btn" href="../reports/GIN446_Lab08_Angy_Azzi.pdf">Original report (PDF)</a></div>
+</div></section>
+<div class="wrap layout">
+  <aside class="toc"><p>On this page</p><ol><li><a href="#overview">Overview</a></li><li><a href="#part-a-in-class">Part A – In class</a></li><li><a href="#part-b-group-work">Part B – Group work</a></li><li><a href="#bonus">Bonus</a></li><li><a href="#test-plan">Test plan</a></li><li><a href="#answers-to-the-questions">Answers to the questions</a></li><li><a href="#ai-use">AI use</a></li></ol></aside>
+  <article class="report">
+<h2 id="overview">Overview</h2>
+<p>The student profile form is now checked by <strong>Python on the server</strong>, not only in the browser. Part A proves that browser checks can be bypassed and builds a validated Flask route; Part B (group work) completes every validator, styles the errors, adds a JavaScript pre-check that mirrors the server, and deploys the app to Render.</p>
+
+<h2 id="part-a-in-class">Part A – In class</h2>
+<h3 id="task-1-set-up">Task 1 – Set-up</h3>
+<p>The project runs in a virtual environment: <code>python -m venv .venv</code>, activated, then <code>pip install -r requirements.txt</code> (Flask and gunicorn) and <code>flask --app app run --debug</code>. The VS Code interpreter is the one in <code>.venv</code>.</p>
+<figure><a href="img/checkpoint1-home.png"><img src="img/checkpoint1-home.png" alt="Checkpoint 1: the home page with its three cards." loading="lazy"></a>
+<figcaption>Checkpoint 1: the home page with its three cards.</figcaption>
+</figure>
+<h3 id="task-2-prove-the-problem">Task 2 – Prove the problem</h3>
+<p>The Bypass page posts junk with <code>fetch()</code> and <code>FormData</code>: the old route answers <strong>200 OK</strong> and displays the profile of “Hacker” with GPA 999 and major “Hacking”. The same happens with curl, with no browser at all, and after deleting the <code>max</code> attribute of the GPA input in DevTools.</p>
+<pre><code class="language-bash">$ curl -X POST http://127.0.0.1:5000/submit-profile \
+    -d &quot;student_id=hello&quot; -d &quot;email=x&quot; -d &quot;gpa=999&quot; -d &quot;major=Hacking&quot;
+# -&gt; 200 OK</code></pre>
+<div class="gallery">
+<figure>
+<a href="img/fig1-before-200.png"><img src="img/fig1-before-200.png" alt="Old route accepts junk" loading="lazy"></a>
+<figcaption>
+Figure 1: before, the old route accepts junk (200 OK).
+</figcaption>
+</figure>
+<figure>
+<a href="img/checkpoint3-400.png"><img src="img/checkpoint3-400.png" alt="New route answers 400" loading="lazy"></a>
+<figcaption>
+Checkpoint 3: the new route answers 400 BAD REQUEST with 12 messages.
+</figcaption>
+</figure>
+</div>
+<h3 id="task-3-the-validated-route-app.py">Task 3 – The validated route (<code>app.py</code>)</h3>
+<pre><code class="language-python">@app.route(&quot;/profile-validated&quot;, methods=[&quot;GET&quot;, &quot;POST&quot;])
+def profile_validated():
+    if request.method == &quot;GET&quot;:
+        return render_template(&quot;profile-form-validated.html&quot;, errors={}, values={}, **CHOICES)
+
+    errors, cleaned = validate_profile(request.form)
+    if errors:
+        # same form, a message under each wrong field, the values refilled, status 400
+        return render_template(&quot;profile-form-validated.html&quot;,
+                               errors=errors, values=cleaned, **CHOICES), 400
+    return render_template(&quot;profile.html&quot;, data=cleaned, validated=True)</code></pre>
+<h3 id="task-4-core-validators-validators.py">Task 4 – Core validators (<code>validators.py</code>)</h3>
+<p>Each field follows the same pattern: read and clean the value, check it only if something was typed (an empty field already has “This field is required.”), and store the clean value in <code>cleaned</code>.</p>
+<pre><code class="language-python"># 4.3 full name: collapse the inner spaces, then letters, spaces, &#39; and - only
+fullname = &quot; &quot;.join(text(&quot;fullname&quot;).split())
+if fullname and not NAME_RE.match(fullname):
+    errors[&quot;fullname&quot;] = &quot;Name: 3 to 60 letters, spaces, &#39; or - only.&quot;
+cleaned[&quot;fullname&quot;] = fullname
+
+# 4.4 e-mail: lower case, university address only
+email = text(&quot;email&quot;).lower()
+if email and not EMAIL_RE.match(email):
+    errors[&quot;email&quot;] = &quot;Use your university e-mail (…@usek.edu.lb).&quot;
+cleaned[&quot;email&quot;] = email
+
+# 4.7 major: allow-list
+major = text(&quot;major&quot;)
+if major and major not in MAJORS:
+    errors[&quot;major&quot;] = &quot;Choose a major from the list.&quot;
+cleaned[&quot;major&quot;] = major
+
+# 4.8 GPA: a number between 40 and 100, stored as a float
+gpa_text = text(&quot;gpa&quot;)
+gpa = to_number(gpa_text)
+if gpa_text and (gpa is None or not 40 &lt;= gpa &lt;= 100):
+    errors[&quot;gpa&quot;] = &quot;GPA must be a number between 40 and 100.&quot;
+    cleaned[&quot;gpa&quot;] = gpa_text        # keep what was typed, to refill the form
+else:
+    cleaned[&quot;gpa&quot;] = gpa if gpa is not None else &quot;&quot;</code></pre>
+<h3 id="task-5-errors-in-the-page-and-refilled-values">Task 5 – Errors in the page and refilled values</h3>
+<p>Every field uses two macros: <code>class="{{ bad('gpa') }}"</code> on the label, <code>value="{{ values.get('gpa', '') }}"</code> on the input, and <code>{{ err('gpa') }}</code> for the message. Selects use <code>selected</code>, radios and checkboxes use <code>checked</code>.</p>
+<pre><code class="language-html">&lt;label class=&quot;{{ bad(&#39;gpa&#39;) }}&quot; data-field=&quot;gpa&quot;&gt;GPA (40–100)
+  &lt;input id=&quot;gpa&quot; type=&quot;number&quot; name=&quot;gpa&quot; required min=&quot;40&quot; max=&quot;100&quot; step=&quot;0.01&quot;
+         value=&quot;{{ values.get(&#39;gpa&#39;, &#39;&#39;) }}&quot;&gt;
+  {{ err(&#39;gpa&#39;) }}&lt;/label&gt;
+
+&lt;option value=&quot;{{ key }}&quot; {% if values.get(&#39;major&#39;) == key %}selected{% endif %}&gt;{{ label }}&lt;/option&gt;
+&lt;input type=&quot;radio&quot; name=&quot;graduation&quot; value=&quot;{{ key }}&quot; {% if values.get(&#39;graduation&#39;) == key %}checked{% endif %}&gt;
+&lt;input type=&quot;checkbox&quot; name=&quot;skills&quot; value=&quot;{{ key }}&quot; {% if key in values.get(&#39;skills&#39;, []) %}checked{% endif %}&gt;</code></pre>
+<figure><a href="img/fig2-after-errors.png"><img src="img/fig2-after-errors.png" alt="Figure 2: after, a 400 with a message under each wrong field and the other values kept (ID 20231, lea@gmail.com, GPA 120)." loading="lazy"></a>
+<figcaption>Figure 2: after, a 400 with a message under each wrong field and the other values kept (ID 20231, lea@gmail.com, GPA 120).</figcaption>
+</figure>
+<p><strong>Escaping:</strong> sending <code>&lt;b&gt;Hacker&lt;/b&gt;</code> as the name on the old route shows the tags as text, not bold, because Jinja escapes every <code>{{ }}</code> automatically.</p>
+<h2 id="part-b-group-work">Part B – Group work</h2>
+<h3 id="b1-remaining-validators-and-tests">B1 – Remaining validators and tests</h3>
+<p>phone, birthdate, credits, graduation, skills, software, project_title, description, team_size, project_color, meeting_time and confirmation are validated with the exact messages of the guide. Numbers are stored as <code>int</code> / <code>float</code>, the colour defaults to <code>#336699</code> and is stored in lower case, and multi-value fields are read with <code>form.getlist()</code>. Two tests of our own were added:</p>
+<pre><code class="language-python">def test_our_valid_boundaries():
+    &quot;&quot;&quot;Valid edge cases: boundaries of every range are accepted.&quot;&quot;&quot;
+    errors, cleaned = validate_profile(form(gpa=&quot;40&quot;, credits=&quot;0&quot;, team_size=&quot;4&quot;,
+                                            meeting_time=&quot;08:00&quot;,
+                                            email=&quot;lea.h+lab@usek.edu.lb&quot;,
+                                            project_color=&quot;#ABCDEF&quot;),
+                                       today=TODAY)
+    assert errors == {}, errors
+    assert cleaned[&quot;team_size&quot;] == 4
+    assert cleaned[&quot;project_color&quot;] == &quot;#abcdef&quot;      # stored in lower case
+    assert &quot;meeting_time&quot; not in errors_of(meeting_time=&quot;18:00&quot;)
+
+def test_our_invalid_cases():
+    &quot;&quot;&quot;Invalid cases a browser would let through if its checks are removed.&quot;&quot;&quot;
+    assert &quot;fullname&quot; in errors_of(fullname=&quot;Lea Haddad 2&quot;)             # digits are not letters
+    assert &quot;phone&quot; in errors_of(phone=&quot;+961 3 123 4567&quot;)                # one digit too many
+    assert &quot;email&quot; in errors_of(email=&quot;lea@usek.edu.lb.evil.com&quot;)       # $ anchors the domain
+    assert &quot;birthdate&quot; in errors_of(birthdate=&quot;1920-01-01&quot;)             # age 106</code></pre>
+<figure>
+<a href="img/checkpoint-b1-tests.png"><img src="img/checkpoint-b1-tests.png" alt="16 of 16 tests passed" loading="lazy" style="max-width:520px"></a>
+<figcaption>
+Checkpoint B1: the 14 tests of the lab plus our 2 tests, 16 of 16 passed.
+</figcaption>
+</figure>
+<h3 id="b2-and-b3-every-field-refilled-errors-styled">B2 and B3 – Every field refilled, errors styled</h3>
+<p>All 17 fields show their own message and keep their value, including the radio buttons, checkboxes and multi-select.</p>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Selector</th>
+<th>Style</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>.error</code></td>
+<td>Small (0.85rem), bold red text shown as a block under the field</td>
+</tr>
+<tr class="even">
+<td><code>.invalid input / select / textarea</code></td>
+<td>2 px red border and light red background (<code>#fdecea</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>.group.invalid</code>, <code>label.inline.invalid</code></td>
+<td>Red bar on the left of the radio / checkbox groups</td>
+</tr>
+<tr class="even">
+<td><code>.summary</code></td>
+<td>Light red box with a thick red left border, list of links to the fields</td>
+</tr>
+<tr class="odd">
+<td><code>@media (max-width: 600px)</code></td>
+<td>Smaller title and padding, full-width button for phones</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="b4-javascript-pre-check-that-mirrors-the-server">B4 – JavaScript pre-check that mirrors the server</h3>
+<pre><code class="language-js">const RULES = {
+  student_id: { required: true, test: (v) =&gt; /^\d{9}$/.test(v),
+                msg: &quot;Student ID must be exactly 9 digits.&quot; },
+  email:      { required: true, test: (v) =&gt; /^[a-z0-9._%+-]+@usek\.edu\.lb$/.test(v.toLowerCase()),
+                msg: &quot;Use your university e-mail (…@usek.edu.lb).&quot; },
+  phone:      { required: false, test: (v) =&gt; /^\+961 ?\d{1,2} ?\d{3} ?\d{3}$/.test(v),
+                msg: &quot;Phone must be a Lebanese number, e.g. +961 3 123 456.&quot; },
+  gpa:        { required: true, test: (v) =&gt; !isNaN(Number(v)) &amp;&amp; Number(v) &gt;= 40 &amp;&amp; Number(v) &lt;= 100,
+                msg: &quot;GPA must be a number between 40 and 100.&quot; },
+  team_size:  { required: true, test: (v) =&gt; /^[+-]?\d+$/.test(v) &amp;&amp; Number(v) &gt;= 1 &amp;&amp; Number(v) &lt;= 4,
+                msg: &quot;Team size must be 1, 2, 3 or 4.&quot; },
+};</code></pre>
+<p>During the test of Figure 4, the browser sent no POST request: the rules stopped the submission before <code>fetch()</code>.</p>
+<div class="gallery">
+<figure>
+<a href="img/fig4-js-precheck.png"><img src="img/fig4-js-precheck.png" alt="JavaScript pre-check" loading="lazy"></a>
+<figcaption>
+Figure 4: the JavaScript pre-check, same messages as the server, no request sent.
+</figcaption>
+</figure>
+<figure>
+<a href="img/phone-375.png"><img class="narrow" src="img/phone-375.png" alt="Phone view" loading="lazy"></a>
+<figcaption>
+Phone view (375 px, DevTools device toolbar).
+</figcaption>
+</figure>
+</div>
+<h3 id="b5-deployment-on-render">B5 – Deployment on Render</h3>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Setting</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Service</td>
+<td>Web Service connected to the GitHub repository (<code>.venv/</code> excluded by <code>.gitignore</code>)</td>
+</tr>
+<tr class="even">
+<td>Build command</td>
+<td><code>pip install -r requirements.txt</code></td>
+</tr>
+<tr class="odd">
+<td>Start command</td>
+<td><code>gunicorn app:app</code> (no <code>--debug</code> in production)</td>
+</tr>
+<tr class="even">
+<td>Instance</td>
+<td>Free</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="bonus">Bonus</h2>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Bonus</th>
+<th>Implementation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>B+1 – Summary links</td>
+<td>The summary box lists every message as <code>&lt;a href="#gpa"&gt;</code>; each field has a matching <code>id</code>, so clicking “GPA” moves to the GPA field.</td>
+</tr>
+<tr class="even">
+<td>B+2 – JSON API</td>
+<td><code>POST /api/validate</code> returns <code>jsonify(errors)</code> with 400 or 200. When the JavaScript rules pass, <code>precheck.js</code> sends the form to this API with <code>fetch()</code>: on 400 it shows the server messages next to the fields; on 200 it calls <code>form.submit()</code>.</td>
+</tr>
+<tr class="odd">
+<td>B+3 – Live check</td>
+<td>The JavaScript rules also run on <code>input</code> events: the message appears while typing and disappears as soon as the value is valid.</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-python">@app.route(&quot;/api/validate&quot;, methods=[&quot;POST&quot;])
+def api_validate():
+    errors, _ = validate_profile(request.form)
+    return jsonify(errors), (400 if errors else 200)</code></pre>
+<h2 id="test-plan">Test plan</h2>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>Input</th>
+<th>Expected</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>All fields valid</td>
+<td>200 + profile page with the “validated” badge</td>
+<td><span class="pass">Pass</span></td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Bypass page → new route</td>
+<td>400 + 12 messages</td>
+<td><span class="pass">Pass</span></td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Student ID 20231, lea@gmail.com, GPA 120</td>
+<td>3 messages, other values kept</td>
+<td><span class="pass">Pass</span></td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>E-mail <code>LEA@USEK.EDU.LB</code></td>
+<td>Accepted, displayed in lower case</td>
+<td><span class="pass">Pass</span></td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>Birth date tomorrow / 2020-01-01</td>
+<td>“cannot be in the future” / “Age must be between 15 and 100.”</td>
+<td><span class="pass">Pass</span></td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>Skills html + lock-picking</td>
+<td>“Unknown value selected.”</td>
+<td><span class="pass">Pass</span></td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>Meeting time 07:30 / 18:30</td>
+<td>Message; 08:00 and 18:00 accepted</td>
+<td><span class="pass">Pass</span></td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>Colour left empty (curl)</td>
+<td>Accepted as <code>#336699</code></td>
+<td><span class="pass">Pass</span></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="answers-to-the-questions">Answers to the questions</h2>
+<div class="qa">
+<h3>
+<ol type="1">
+<li>Why can HTML and JavaScript checks never protect the server?
+</h3>
+<p>
+They run in the browser, which belongs to the user. Anyone can delete an attribute in DevTools, switch JavaScript off, or skip the form and send a request with <code>fetch()</code> or curl. The server receives only the data, not the checks, so it must validate everything itself. Browser checks are still useful for comfort: instant feedback, fewer useless requests and clearer messages for honest users.
+</p>
+</div>
+<div class="qa">
+<h3>
+<ol start="2" type="1">
+<li>Why does the server answer 400 and not 200 when the data is invalid? Who can use this code?
+</h3>
+<p>
+400 Bad Request means “the server understood the request but the data sent is wrong”; a 200 would tell the client everything worked. Any program can read the status without parsing the page: in JavaScript, <code>response.ok</code> is false for 400, which <code>precheck.js</code> uses with <code>/api/validate</code>, and so do the Bypass page, curl, logs and monitoring tools.
+</p>
+</div>
+<div class="qa">
+<h3>
+<ol start="3" type="1">
+<li>Format check (regex) vs allow-list?
+</h3>
+<p>
+A format check accepts any value with the right shape, e.g. <code>student_id</code> (9 digits) or <code>email</code> (…<span class="citation" data-cites="usek.edu.lb">@usek.edu.lb</span>). An allow-list accepts only a fixed set of known values, e.g. major, graduation or skills. For major an allow-list is safer: only the six planned values can ever be stored, and no regex could tell that “Hacking” is not a real major.
+</p>
+</div>
+<div class="qa">
+<h3>
+<ol start="4" type="1">
+<li>Why refill from cleaned and not as raw HTML? What would happen without escaping?
+</h3>
+<p>
+<code>cleaned</code> holds the normalised values (trimmed, lower-case e-mail, collapsed spaces, lists for checkboxes), so the form shows what the server will store. The values are written with <code>{{ }}</code>, which Jinja escapes. Without escaping, a name like <code>&lt;script&gt;…&lt;/script&gt;</code> or a value containing <code>“&gt;</code> would be inserted as real HTML and run in the browser (cross-site scripting).
+</p>
+</div>
+<div class="qa">
+<h3>
+<ol start="5" type="1">
+<li>What is the risk if the JavaScript and server rules differ? How to avoid writing them twice?
+</h3>
+<p>
+If JavaScript is stricter, valid users are blocked in the browser; if it is looser, users see “OK” and then an error from the server, with different messages. To avoid duplication, keep the rules in one place on the server and let the browser ask it, as with <code>/api/validate</code> (bonus B+2), or describe the rules once in a shared file (e.g. a JSON schema) used by both sides.
+</p>
+</div></li>
+</ol></li>
+</ol></li>
+</ol></li>
+</ol></li>
+</ol>
+<h2 id="ai-use">AI use</h2>
+<p>Claude (Anthropic) was used for this lab, as permitted by the instructor. Claude wrote the code (validators, routes, templates, CSS and JavaScript) and ran the tests and the test plan; I reviewed the code, ran it and checked every requirement of the lab guide.</p>
+
+<nav class="pager" aria-label="Other labs"><a class="prev" href="../lab07-fetch-quiz/index.html"><small>← Lab 07</small>Live Quiz with fetch()</a></nav>
+  </article>
+</div>
+</main>
+<footer class="site"><div class="wrap">
+  <span>GIN446 – Web Programming · Fall 2026 (202710)</span>
+  <span>Angy Azzi</span>
+</div></footer>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

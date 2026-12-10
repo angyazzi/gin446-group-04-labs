@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 03 – Flexbox Homepage: CampusConnect | GIN446</title>
+<meta name="description" content="GIN446 – Web Programming lab reports – Angy Azzi">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script><script>window.addEventListener("DOMContentLoaded",()=>{if(window.hljs)document.querySelectorAll("pre code[class*=language-]").forEach(e=>hljs.highlightElement(e));});</script>
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <a class="home" href="../../index.html">GIN446 <span>· Web Programming</span></a>
+  <nav aria-label="Site"><a href="../../index.html#labs">All labs</a></nav>
+</div></header>
+<main>
+<section class="lab-head"><div class="wrap">
+  <p class="crumb"><a href="../../index.html">← All labs</a></p>
+  <p class="num">Lab 03</p>
+  <h1>Flexbox Homepage: CampusConnect</h1>
+  <p class="summary">A semantic, accessible homepage for USEK student services, laid out entirely with Flexbox and checked at desktop, tablet, mobile and 200 % zoom.</p>
+  <ul class="meta"><li><strong>CSS Flexbox</strong></li><li>Group work: Dia Maria Dekess, Angy Azzi, Elsa Bou Kheir</li></ul>
+  <div class="actions"><a class="btn primary" href="demo/index.html" target="_blank" rel="noopener">Open CampusConnect ↗</a></div>
+</div></section>
+<div class="wrap layout">
+  <aside class="toc"><p>On this page</p><ol><li><a href="#what-was-built">What was built</a></li><li><a href="#layout-tasks">Layout tasks</a></li><li><a href="#screenshots">Screenshots</a></li><li><a href="#challenge-removing-properties">Challenge: removing properties</a></li><li><a href="#source-files">Source files</a></li></ol></aside>
+  <article class="report">
+<h2 id="what-was-built">What was built</h2>
+<p><strong>CampusConnect</strong>, a homepage for USEK student services: a semantic HTML page (header, nav, hero, service cards, details, team, footer) laid out entirely with <strong>CSS Flexbox</strong>. The base styles were supplied; the group implemented the eight layout TODOs in <code>styles.css</code>. Group 04: Dia Maria Dekess, Angy Azzi and Elsa Bou Kheir.</p>
+<div class="preview">
+  <div class="preview-bar">
+    <div class="dots"><i></i><i></i><i></i></div>
+    <div class="sizes" role="group" aria-label="Preview width">
+      <button type="button" data-width="100%" aria-pressed="true">Desktop</button>
+      <button type="button" data-width="768" aria-pressed="false">Tablet</button>
+      <button type="button" data-width="375" aria-pressed="false">Phone</button>
+    </div>
+    <a href="demo/index.html" target="_blank" rel="noopener">Open in a new tab ↗</a>
+  </div>
+  <div class="preview-stage"><iframe src="demo/index.html" title="Live demo: Flexbox Homepage: CampusConnect" loading="lazy"></iframe></div>
+</div>
+<h2 id="layout-tasks">Layout tasks</h2>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>TODO</th>
+<th>Area</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Header</td>
+<td><code>display: flex; align-items: center; flex-wrap: wrap; gap: 1.5rem</code></td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Push the nav right</td>
+<td><code>margin-left: auto</code> on the nav</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Nav list</td>
+<td>flex, wrapping, <code>gap: 1rem</code></td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Hero</td>
+<td>wrapping row; <code>.hero-copy { flex: 2 1 28rem }</code>, <code>.project-summary { flex: 1 1 16rem }</code>, <code>min-width: 0</code> on both</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>Cards container</td>
+<td>wrapping flex, <code>gap: 1.25rem</code>, <code>align-items: stretch</code></td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>Each card</td>
+<td><code>flex: 1 1 16rem; min-width: 0</code>, nested flex column</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>Card buttons</td>
+<td><code>margin-top: auto; align-self: flex-start</code>, so every button sits at the bottom of its card</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>Footer</td>
+<td>wrapping row, <code>justify-content: space-between</code></td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-css">/* TODO 6: Each card: flex:1 1 16rem; min-width:0; nested flex column. */
+.card {
+  flex: 1 1 16rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* TODO 7: Pin card links with margin-top:auto; align-self:flex-start. */
+.card .button {
+  margin-top: auto;
+  align-self: flex-start;
+}</code></pre>
+<p>The fourth card has a deliberately long title and the second a longer description, to check that the cards still line up and every button stays at the bottom.</p>
+<h2 id="screenshots">Screenshots</h2>
+<div class="gallery">
+<figure>
+<a href="img/desktop-1280px.png"><img src="img/desktop-1280px.png" alt="Desktop at 1280px" loading="lazy"></a>
+<figcaption>
+Desktop, 1280 px
+</figcaption>
+</figure>
+<figure>
+<a href="img/tablet-768px.png"><img src="img/tablet-768px.png" alt="Tablet at 768px" loading="lazy"></a>
+<figcaption>
+Tablet, 768 px
+</figcaption>
+</figure>
+<figure>
+<a href="img/mobile-375px.png"><img class="narrow" src="img/mobile-375px.png" alt="Mobile at 375px" loading="lazy"></a>
+<figcaption>
+Mobile, 375 px
+</figcaption>
+</figure>
+<figure>
+<a href="img/zoom-200pct.png"><img src="img/zoom-200pct.png" alt="Page zoomed to 200 percent" loading="lazy"></a>
+<figcaption>
+Browser zoom at 200 %
+</figcaption>
+</figure>
+<figure>
+<a href="img/keyboard-focus.png"><img src="img/keyboard-focus.png" alt="Keyboard focus outline" loading="lazy"></a>
+<figcaption>
+Keyboard focus: visible outline on links
+</figcaption>
+</figure>
+</div>
+<h2 id="challenge-removing-properties">Challenge: removing properties</h2>
+<p>Two properties were removed one at a time to show what each one does.</p>
+<div class="gallery">
+<figure>
+<a href="img/challenge-no-flex-wrap.png"><img src="img/challenge-no-flex-wrap.png" alt="Layout without flex-wrap" loading="lazy"></a>
+<figcaption>
+Without <code>flex-wrap</code>: the items can’t move to a new line and get squeezed into one row.
+</figcaption>
+</figure>
+<figure>
+<a href="img/challenge-no-auto-margin.png"><img src="img/challenge-no-auto-margin.png" alt="Layout without auto margin" loading="lazy"></a>
+<figcaption>
+Without <code>margin-top: auto</code>: the buttons follow the text instead of lining up at the bottom of the cards.
+</figcaption>
+</figure>
+</div>
+<h2 id="source-files">Source files</h2>
+<details class="src"><summary>index.html <span>84 lines · <a href="demo/index.html">raw</a></span></summary>
+<pre><code class="language-xml">&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+  &lt;title&gt;CampusConnect | Group 04&lt;/title&gt;
+  &lt;link rel=&quot;stylesheet&quot; href=&quot;css/styles.css&quot;&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;a class=&quot;skip-link&quot; href=&quot;#main&quot;&gt;Skip to main content&lt;/a&gt;
+  &lt;header class=&quot;site-header container&quot;&gt;
+    &lt;a class=&quot;brand&quot; href=&quot;#home&quot;&gt;CampusConnect - Group 04 - Version 03&lt;/a&gt;
+    &lt;nav aria-label=&quot;Main navigation&quot;&gt;
+      &lt;ul class=&quot;nav-list&quot;&gt;
+        &lt;li&gt;&lt;a href=&quot;#home&quot;&gt;Home&lt;/a&gt;&lt;/li&gt;
+        &lt;li&gt;&lt;a href=&quot;#services&quot;&gt;Services&lt;/a&gt;&lt;/li&gt;
+        &lt;li&gt;&lt;a href=&quot;#team&quot;&gt;Team&lt;/a&gt;&lt;/li&gt;
+      &lt;/ul&gt;
+    &lt;/nav&gt;
+    &lt;a class=&quot;button&quot; href=&quot;#services&quot;&gt;Explore services&lt;/a&gt;
+  &lt;/header&gt;
+  &lt;main id=&quot;main&quot; class=&quot;container&quot;&gt;
+    &lt;section class=&quot;hero&quot; id=&quot;home&quot; aria-labelledby=&quot;hero-title&quot;&gt;
+      &lt;div class=&quot;hero-copy&quot;&gt;
+        &lt;p class=&quot;eyebrow&quot;&gt;GIN446 · Group 04 · Milestone 01&lt;/p&gt;
+        &lt;h1 id=&quot;hero-title&quot;&gt;Campus services in one place&lt;/h1&gt;
+        &lt;p&gt;CampusConnect helps USEK students find the support they need during the semester: a quiet place to study, a hands-on workshop, academic guidance, or advice on internships and careers.&lt;/p&gt;
+        &lt;a class=&quot;button&quot; href=&quot;#services&quot;&gt;Browse services&lt;/a&gt;
+      &lt;/div&gt;
+      &lt;aside class=&quot;project-summary&quot; aria-labelledby=&quot;summary-title&quot;&gt;
+        &lt;h2 id=&quot;summary-title&quot;&gt;Project status&lt;/h2&gt;
+        &lt;p&gt;Milestone 01: semantic HTML homepage with a responsive Flexbox layout, published on Render.&lt;/p&gt;
+        &lt;p&gt;Next milestones: CSS Grid and media queries, JavaScript filtering, an HTTP API, and a Flask back end with a database.&lt;/p&gt;
+      &lt;/aside&gt;
+    &lt;/section&gt;
+    &lt;section id=&quot;services&quot; aria-labelledby=&quot;services-title&quot;&gt;
+      &lt;h2 id=&quot;services-title&quot;&gt;Featured services&lt;/h2&gt;
+      &lt;div class=&quot;cards&quot;&gt;
+        &lt;article class=&quot;card&quot;&gt;
+          &lt;p class=&quot;tag&quot;&gt;Study&lt;/p&gt;&lt;h3&gt;Study spaces&lt;/h3&gt;
+          &lt;p&gt;Find quiet places to read and revise between classes.&lt;/p&gt;
+          &lt;a class=&quot;button&quot; href=&quot;#study-details&quot;&gt;Read study details&lt;/a&gt;
+        &lt;/article&gt;
+        &lt;article class=&quot;card&quot;&gt;
+          &lt;p class=&quot;tag&quot;&gt;Skills&lt;/p&gt;&lt;h3&gt;Engineering workshops&lt;/h3&gt;
+          &lt;p&gt;Join hands-on sessions covering electronics, programming, and design. Workshops let students practise new tools together and apply what they learn in lectures to small, practical projects.&lt;/p&gt;
+          &lt;a class=&quot;button&quot; href=&quot;#workshop-details&quot;&gt;Read workshop details&lt;/a&gt;
+        &lt;/article&gt;
+        &lt;article class=&quot;card&quot;&gt;
+          &lt;p class=&quot;tag&quot;&gt;Support&lt;/p&gt;&lt;h3&gt;Student support&lt;/h3&gt;
+          &lt;p&gt;Get academic guidance and mentoring for your courses and your next project.&lt;/p&gt;
+          &lt;a class=&quot;button&quot; href=&quot;#support-details&quot;&gt;Read support details&lt;/a&gt;
+        &lt;/article&gt;
+        &lt;article class=&quot;card&quot;&gt;
+          &lt;p class=&quot;tag&quot;&gt;Careers&lt;/p&gt;&lt;h3&gt;Career and internship guidance for engineering students&lt;/h3&gt;
+          &lt;p&gt;Prepare your CV, look for internships, and get ready for interviews.&lt;/p&gt;
+          &lt;a class=&quot;button&quot; href=&quot;#career-details&quot;&gt;Read career details&lt;/a&gt;
+        &lt;/article&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+    &lt;section class=&quot;details&quot; aria-labelledby=&quot;details-title&quot;&gt;
+      &lt;h2 id=&quot;details-title&quot;&gt;Service information&lt;/h2&gt;
+      &lt;h3 id=&quot;study-details&quot;&gt;Study spaces&lt;/h3&gt;
+      &lt;p&gt;Reading rooms and quiet areas where students can work alone or in small groups. A later milestone will list locations and opening hours from real data.&lt;/p&gt;
+      &lt;h3 id=&quot;workshop-details&quot;&gt;Engineering workshops&lt;/h3&gt;
+      &lt;p&gt;Short practical sessions, such as introductory web programming, electronics, and design tools. Registration will be added in a later milestone.&lt;/p&gt;
+      &lt;h3 id=&quot;support-details&quot;&gt;Student support&lt;/h3&gt;
+      &lt;p&gt;Academic advising and project mentoring for students who need help planning their courses or their work. Booking will be added in a later milestone.&lt;/p&gt;
+      &lt;h3 id=&quot;career-details&quot;&gt;Career and internship guidance&lt;/h3&gt;
+      &lt;p&gt;Help with CVs, internship searches, and interview preparation for engineering students. This service was added to test how the card layout handles a long title.&lt;/p&gt;
+    &lt;/section&gt;
+    &lt;section id=&quot;team&quot; aria-labelledby=&quot;team-title&quot;&gt;
+      &lt;h2 id=&quot;team-title&quot;&gt;Our team&lt;/h2&gt;
+      &lt;ul&gt;
+        &lt;li&gt;&lt;strong&gt;Dia Maria Dekess&lt;/strong&gt;&lt;/li&gt;
+        &lt;li&gt;&lt;strong&gt;Angy Azzi&lt;/strong&gt;&lt;/li&gt;
+        &lt;li&gt;&lt;strong&gt;Elsa Bou Kheir&lt;/strong&gt;&lt;/li&gt;
+      &lt;/ul&gt;
+    &lt;/section&gt;
+  &lt;/main&gt;
+  &lt;footer class=&quot;site-footer container&quot;&gt;&lt;p&gt;CampusConnect · Group 04 · GIN446&lt;/p&gt;&lt;p&gt;Built with HTML and CSS Flexbox&lt;/p&gt;&lt;/footer&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre></details>
+<details class="src"><summary>styles.css <span>86 lines · <a href="demo/css/styles.css">raw</a></span></summary>
+<pre><code class="language-css">/* Base styles are supplied. Students implement the layout below. */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Arial, sans-serif; line-height: 1.6; color: #17243b; background: #f4f7fc; }
+h1, h2, h3 { line-height: 1.2; }
+h1 { font-size: clamp(2rem, 5vw, 3.5rem); }
+a { color: #253eaa; overflow-wrap: anywhere; }
+.container { width: min(1120px, calc(100% - 2rem)); margin-inline: auto; }
+.site-header { padding-block: 1.25rem; border-bottom: 1px solid #c7d2e5; }
+.brand { font-weight: 800; font-size: 1.25rem; text-decoration: none; }
+.nav-list { list-style: none; padding: 0; margin: 0; }
+.nav-list a { text-decoration: none; }
+.hero { padding-block: 3rem; }
+.eyebrow { font-size: .9rem; font-weight: bold; }
+.project-summary { background: #e3ebfa; padding: 1.5rem; border-radius: 1rem; }
+.card { background: white; border: 1px solid #c7d2e5; border-radius: 1rem; padding: 1.5rem; box-shadow: 0 5px 18px #17243b0d; }
+.tag { color: #28478e; font-weight: bold; }
+.button { display: inline-block; background: #253eaa; color: white; padding: .65rem 1rem; border-radius: .5rem; text-decoration: none; }
+.button:hover { background: #172c83; }
+a:focus-visible { outline: 3px solid #9a4800; outline-offset: 4px; }
+section { margin-bottom: 2.5rem; scroll-margin-top: 1rem; }
+.site-footer { padding-block: 1rem; border-top: 1px solid #c7d2e5; }
+.skip-link { position: absolute; top: -100px; left: 1rem; background: white; padding: .5rem; }
+.skip-link:focus { top: .5rem; }
+
+/* TODO 1: Header: display:flex; align-items:center; flex-wrap:wrap; gap:1.5rem. */
+.site-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+/* TODO 2: Push the last header link right using auto margin on nav. */
+.site-header nav {
+  margin-left: auto;
+}
+/* TODO 3: Make .nav-list flex, wrapping, with gap:1rem. */
+.nav-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+/* TODO 4: Hero: wrapping flex row, align-items:center, gap:2rem.
+   .hero-copy: flex:2 1 28rem; .project-summary: flex:1 1 16rem.
+   Set min-width:0 on both hero items. */
+.hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2rem;
+}
+
+.hero-copy {
+  flex: 2 1 28rem;
+  min-width: 0;
+}
+
+.project-summary {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+/* TODO 5: Cards: wrapping flex container, gap:1.25rem, stretch alignment. */
+.cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  align-items: stretch;
+}
+/* TODO 6: Each card: flex:1 1 16rem; min-width:0; nested flex column. */
+.card {
+  flex: 1 1 16rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* TODO 7: Pin card links with margin-top:auto; align-self:flex-start. */
+.card .button {
+  margin-top: auto;
+  align-self: flex-start;
+}
+/* TODO 8: Footer: wrapping flex row; space-between; gap:1rem. */
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+}</code></pre></details>
+
+<nav class="pager" aria-label="Other labs"><a class="prev" href="../ch04-css-campus-cafe/index.html"><small>← CSS Assign 1 + 2</small>Campus Café: Site Shell and Components</a><a class="next" href="../lab04-css-grid/index.html"><small>Lab 04 →</small>AI-Assisted CSS Grid</a></nav>
+  </article>
+</div>
+</main>
+<footer class="site"><div class="wrap">
+  <span>GIN446 – Web Programming · Fall 2026 (202710)</span>
+  <span>Angy Azzi</span>
+</div></footer>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

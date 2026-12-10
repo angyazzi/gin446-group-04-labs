@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 07 – Live Quiz with fetch()</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+  <header>
+    <h1 id="quiz-title">Live quiz</h1>
+    <p id="best" class="best"></p>
+  </header>
+
+  <div id="loader" class="loader hidden"><span class="spinner"></span> Loading the questions…</div>
+
+  <div id="error" class="box error hidden">
+    <p id="error-msg"></p>
+    <button type="button" id="retry">Retry</button>
+  </div>
+
+  <p id="warning" class="box warning hidden"></p>
+
+  <section id="quiz" class="card hidden">
+    <p id="progress" class="progress"></p>
+    <h2 id="question"></h2>
+    <div id="choices" class="choices"></div>
+    <p id="feedback" class="feedback" aria-live="polite"></p>
+    <button type="button" id="next" disabled>Next</button>
+  </section>
+
+  <section id="result" class="card hidden">
+    <h2>Your result</h2>
+    <p id="score" class="score"></p>
+    <p id="verdict" class="verdict"></p>
+    <button type="button" id="restart">Play again</button>
+  </section>
+</main>
+<script src="quiz.js"></script>
+</body>
+</html>

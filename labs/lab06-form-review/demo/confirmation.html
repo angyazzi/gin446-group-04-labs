@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 06 – Profile received</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+  <h1>Profile received</h1>
+  <p class="intro">The form was sent with GET, so the data is in the URL. This page reads it back.</p>
+  <section class="review open">
+    <dl id="received"></dl>
+    <div class="buttons"><a href="profile.html"><button type="button" class="secondary">Back to the form</button></a></div>
+  </section>
+</main>
+<script>
+  // Lists every name=value pair from the query string (repeated names are joined).
+  const params = new URLSearchParams(location.search);
+  const out = document.getElementById("received");
+  const seen = new Set();
+  for (const key of params.keys()) {
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const dt = document.createElement("dt");
+    dt.textContent = key;
+    const dd = document.createElement("dd");
+    dd.textContent = params.getAll(key).join(", ");
+    out.append(dt, dd);
+  }
+  if (seen.size === 0) out.textContent = "No data received.";
+</script>
+</body>
+</html>

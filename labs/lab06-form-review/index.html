@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 06 – Review Before You Submit | GIN446</title>
+<meta name="description" content="GIN446 – Web Programming lab reports – Angy Azzi">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script><script>window.addEventListener("DOMContentLoaded",()=>{if(window.hljs)document.querySelectorAll("pre code[class*=language-]").forEach(e=>hljs.highlightElement(e));});</script>
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <a class="home" href="../../index.html">GIN446 <span>· Web Programming</span></a>
+  <nav aria-label="Site"><a href="../../index.html#labs">All labs</a></nav>
+</div></header>
+<main>
+<section class="lab-head"><div class="wrap">
+  <p class="crumb"><a href="../../index.html">← All labs</a></p>
+  <p class="num">Lab 06</p>
+  <h1>Review Before You Submit</h1>
+  <p class="summary">Intercepting a form's submit event, validating with the browser's rules, and showing a read-only review panel before the data is sent.</p>
+  <ul class="meta"><li><strong>Chapter 7 · JavaScript 2</strong></li><li>Angy Azzi</li><li>December 4, 2026</li></ul>
+  <div class="actions"><a class="btn primary" href="demo/profile.html" target="_blank" rel="noopener">Fill in the form ↗</a><a class="btn" href="../reports/GIN446_Lab06_Angy_Azzi.pdf">Original report (PDF)</a></div>
+</div></section>
+<div class="wrap layout">
+  <aside class="toc"><p>On this page</p><ol><li><a href="#overview">Overview</a></li><li><a href="#answers-to-the-lab-questions">Answers to the lab questions</a></li><li><a href="#code-by-task">Code by task</a></li><li><a href="#bonus">Bonus</a></li><li><a href="#testing">Testing</a></li><li><a href="#ai-use">AI use</a></li><li><a href="#source-files">Source files</a></li></ol></aside>
+  <article class="report">
+<h2 id="overview">Overview</h2>
+<p><code>review.js</code> catches the form submission, validates it with the browser’s own rules, and opens a read-only review panel. <strong>Edit</strong> goes back to the filled form and <strong>Confirm &amp; Submit</strong> sends it to <code>confirmation.html</code>. The page never reloads before the user confirms. All 6 tasks and the 3 bonuses are done; only <code>review.js</code> was edited.</p>
+<div class="preview">
+  <div class="preview-bar">
+    <div class="dots"><i></i><i></i><i></i></div>
+    <div class="sizes" role="group" aria-label="Preview width">
+      <button type="button" data-width="100%" aria-pressed="true">Desktop</button>
+      <button type="button" data-width="768" aria-pressed="false">Tablet</button>
+      <button type="button" data-width="375" aria-pressed="false">Phone</button>
+    </div>
+    <a href="demo/profile.html" target="_blank" rel="noopener">Open in a new tab ↗</a>
+  </div>
+  <div class="preview-stage"><iframe src="demo/profile.html" title="Live demo: Review Before You Submit" loading="lazy"></iframe></div>
+</div>
+<h2 id="answers-to-the-lab-questions">Answers to the lab questions</h2>
+<div class="qa">
+<h3>
+Task 1 – Which event fires when a form is submitted? Which method cancels the default action?
+</h3>
+<p>
+The <code>submit</code> event fires on the <code>&lt;form&gt;</code> element, not on the button. <code>e.preventDefault()</code> cancels its default action, so the browser doesn’t send the form to <code>confirmation.html</code> and the page stays where it is.
+</p>
+</div>
+<div class="qa">
+<h3>
+Task 2 – Which form method answers true/false? Which one shows the warning bubbles?
+</h3>
+<p>
+<code>form.checkValidity()</code> returns <code>true</code> if every field respects its rules and <code>false</code> otherwise; it shows nothing. <code>form.reportValidity()</code> runs the same check and also shows the browser’s warning bubble on the first invalid field.
+</p>
+<p>
+<strong>Why the form has <code>novalidate</code>:</strong> it stops the browser from blocking the submission on its own, so the JavaScript decides when to check and when to warn. The rules in <code>profile.html</code> are still used; they are only triggered from JavaScript.
+</p>
+</div>
+<div class="qa">
+<h3>
+Why textContent and not innerHTML (Task 4)?
+</h3>
+<p>
+The values were typed by the user. <code>textContent</code> displays them as plain text, so <code>&lt;b&gt;hi&lt;/b&gt;</code> in the bio shows the tags as text instead of running them as HTML. This keeps the panel read-only and prevents HTML injection.
+</p>
+</div>
+<div class="qa">
+<h3>
+Why form.submit() and not requestSubmit() (Task 6)?
+</h3>
+<p>
+<code>requestSubmit()</code>, or clicking the submit button, fires the <code>submit</code> event again: the listener would cancel it and reopen the panel, an endless loop. <code>form.submit()</code> sends the form directly, without firing the event and without re-validating.
+</p>
+</div>
+<h2 id="code-by-task">Code by task</h2>
+<h3 id="tasks-1-and-2-intercept-and-validate">Tasks 1 and 2 – Intercept and validate</h3>
+<pre><code class="language-js">form.addEventListener(&quot;submit&quot;, (e) =&gt; {
+  e.preventDefault();                  // Task 1: stay on this page
+  if (!form.checkValidity()) {         // Task 2: are ALL the rules respected?
+    form.reportValidity();             // no -&gt; show the browser&#39;s warning bubbles
+    return;                            // and stop here: the panel never opens
+  }
+  showReview(collectData());           // valid -&gt; collect and open the review
+});</code></pre>
+<p>The listener is on the form, not the button, so it also catches pressing Enter in a field. The <code>return</code> is what stops invalid data from ever reaching the panel.</p>
+<h3 id="task-3-collectdata">Task 3 – <code>collectData()</code></h3>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Control</th>
+<th>How it is read</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Text, email, textarea</td>
+<td><code>.value</code></td>
+<td>Always a string; <code>.trim()</code> removes extra spaces</td>
+</tr>
+<tr class="even">
+<td>Age (number)</td>
+<td><code>Number(...value)</code></td>
+<td><code>.value</code> is a string, so it is converted</td>
+</tr>
+<tr class="odd">
+<td>Major (single select)</td>
+<td><code>selectedOptions[0].text</code></td>
+<td><code>.text</code> gives the readable label (bonus B1)</td>
+</tr>
+<tr class="even">
+<td>Graduation (radio)</td>
+<td><code>querySelector('...:checked')?.value</code></td>
+<td>Only the checked radio; <code>?.</code> avoids a null error if none is checked</td>
+</tr>
+<tr class="odd">
+<td>Skills (checkboxes)</td>
+<td><code>[...querySelectorAll(':checked')].map(...)</code></td>
+<td><code>[...]</code> turns the NodeList into an array so <code>.map</code> works</td>
+</tr>
+<tr class="even">
+<td>Software (multiple select)</td>
+<td><code>[...selectedOptions].map(opt =&gt; opt.text)</code></td>
+<td><code>selectedOptions</code> is an HTMLCollection, copied to an array first</td>
+</tr>
+<tr class="odd">
+<td>Consent (checkbox)</td>
+<td><code>.checked</code></td>
+<td><code>true</code> / <code>false</code>, shown as Yes / No</td>
+</tr>
+</tbody>
+</table></div>
+<p>Arrays are joined with <code>", "</code>; empty optional fields show <code>(empty)</code>.</p>
+<h3 id="task-4-showreviewrows">Task 4 – <code>showReview(rows)</code></h3>
+<pre><code class="language-js">function showReview(rows) {
+  list.textContent = &quot;&quot;;               // clear first: no duplicated rows
+  rows.forEach((row) =&gt; {
+    const dt = document.createElement(&quot;dt&quot;);
+    dt.textContent = row.label;        // textContent: user input stays plain text
+    const dd = document.createElement(&quot;dd&quot;);
+    dd.textContent = row.value;
+    list.appendChild(dt);
+    list.appendChild(dd);
+  });
+  form.classList.add(&quot;hidden&quot;);        // hide the form (its data stays in the page)
+  panel.classList.add(&quot;open&quot;);         // show the read-only panel
+}</code></pre>
+<p>Clearing the list first means Submit → Edit → Submit still shows 10 rows, not 20.</p>
+<h3 id="tasks-5-and-6-edit-confirm-submit">Tasks 5 and 6 – Edit, Confirm &amp; Submit</h3>
+<pre><code class="language-js">function closeReview() {
+  panel.classList.remove(&quot;open&quot;);
+  form.classList.remove(&quot;hidden&quot;);
+  document.getElementById(&quot;fullname&quot;).focus();   // B3
+}
+editBtn.addEventListener(&quot;click&quot;, closeReview);
+
+confirmBtn.addEventListener(&quot;click&quot;, () =&gt; {
+  form.submit();
+});</code></pre>
+<p>The form was only hidden with a CSS class, never removed or reloaded, so every answer is still there after Edit.</p>
+<h2 id="bonus">Bonus</h2>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Bonus</th>
+<th>What was done</th>
+<th>Concept</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>B1 – Readable labels</td>
+<td>Major and Software show the option text (“Computer Engineering”, “MATLAB”) instead of the value</td>
+<td><code>selectedOptions</code>, <code>option.text</code></td>
+</tr>
+<tr class="even">
+<td>B2 – Keyboard</td>
+<td>Escape while the panel is open does the same as Edit</td>
+<td><code>keydown</code> event, <code>e.key</code></td>
+</tr>
+<tr class="odd">
+<td>B3 – Focus</td>
+<td>After Edit, the cursor goes back into Full name</td>
+<td><code>element.focus()</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>B1 only changes what the review panel shows. The form still sends the option values (<code>major=computer</code>), so <code>confirmation.html</code> receives the same data as a direct submission.</p>
+<h2 id="testing">Testing</h2>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Test</th>
+<th>Expected</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Empty form → Submit</td>
+<td>Warning on the first invalid field; no panel</td>
+<td><span class="pass">Pass</span></td>
+</tr>
+<tr class="even">
+<td>Student ID <code>123</code></td>
+<td>Warning on Student ID (8 digits)</td>
+<td><span class="pass">Pass</span></td>
+</tr>
+<tr class="odd">
+<td>Age <code>15</code></td>
+<td>Warning on Age (17–70)</td>
+<td><span class="pass">Pass</span></td>
+</tr>
+<tr class="even">
+<td>Consent not ticked</td>
+<td>Warning on the consent box</td>
+<td><span class="pass">Pass</span></td>
+</tr>
+<tr class="odd">
+<td>Valid data</td>
+<td>Panel opens with every field’s value</td>
+<td><span class="pass">Pass</span>: 10 dt/dd pairs</td>
+</tr>
+<tr class="even">
+<td>Multi-value fields</td>
+<td>All selected values shown</td>
+<td><span class="pass">Pass</span>: “programming, ai” and “MATLAB, Wireshark”</td>
+</tr>
+<tr class="odd">
+<td>Bio <code>&lt;b&gt;hi&lt;/b&gt;</code></td>
+<td>Shown as text, not bold</td>
+<td><span class="pass">Pass</span></td>
+</tr>
+<tr class="even">
+<td>Edit</td>
+<td>Panel closes, answers kept, cursor in Full name</td>
+<td><span class="pass">Pass</span></td>
+</tr>
+<tr class="odd">
+<td>Submit → Edit → Submit</td>
+<td>List not duplicated</td>
+<td><span class="pass">Pass</span>: still 10 rows</td>
+</tr>
+<tr class="even">
+<td>Confirm &amp; Submit</td>
+<td>Opens <code>confirmation.html</code> with the same data</td>
+<td><span class="pass">Pass</span></td>
+</tr>
+<tr class="odd">
+<td>Console</td>
+<td>No red error</td>
+<td><span class="pass">Pass</span></td>
+</tr>
+</tbody>
+</table></div>
+<p>URL after Confirm &amp; Submit with the test data:</p>
+<pre><code class="language-plaintext">confirmation.html?fullname=Lea+Haddad&amp;email=lea%40usek.edu.lb&amp;studentId=20231234&amp;age=21&amp;major=computer&amp;graduation=summer&amp;skills=programming&amp;skills=ai&amp;software=matlab&amp;software=wireshark&amp;bio=%3Cb%3Ehi%3C%2Fb%3E&amp;consent=on</code></pre>
+<h2 id="ai-use">AI use</h2>
+<p>Claude (Anthropic) was used for this lab, as permitted by the instructor. Claude generated the code in <code>review.js</code>; I reviewed it, ran it, and checked it against every requirement in the handout. What I learned: a form’s submit event can be cancelled and replaced with my own flow while the browser still enforces the rules declared in the HTML; each control type is read differently, and multi-value controls must become arrays before <code>map</code>; hiding with CSS classes keeps the user’s answers; and <code>form.submit()</code> avoids the interceptor loop.</p>
+<div class="callout note">
+<p>
+The course’s <code>profile.html</code>, <code>style.css</code> and <code>confirmation.html</code> weren’t in the files, so the demo rebuilds them from the fields <code>review.js</code> reads. <code>review.js</code> is the submitted code, unchanged.
+</p>
+</div>
+<h2 id="source-files">Source files</h2>
+<details class="src"><summary>review.js <span>112 lines · <a href="demo/review.js">raw</a></span></summary>
+<pre><code class="language-javascript">/* =========================================================================
+   GIN446 – Web Programming · Chapter 7 - JavaScript Part 2
+   Lab: Review Before You Submit
+   Student name : Angy Azzi
+
+   Only HTML, CSS and JavaScript. Do not modify profile.html, style.css or
+   confirmation.html: all your work is in this file.
+   ========================================================================= */
+
+// The elements you need (already selected for you)
+const form = document.getElementById(&quot;profile-form&quot;);
+const panel = document.getElementById(&quot;review&quot;);
+const list = document.getElementById(&quot;review-list&quot;);
+const editBtn = document.getElementById(&quot;edit-btn&quot;);
+const confirmBtn = document.getElementById(&quot;confirm-btn&quot;);
+
+/* TASK 1 + TASK 2 – Intercept and validate the submission */
+form.addEventListener(&quot;submit&quot;, (e) =&gt; {
+  e.preventDefault();                  // Task 1: stay on this page
+  if (!form.checkValidity()) {         // Task 2: are ALL the rules respected?
+    form.reportValidity();             // no -&gt; show the browser&#x27;s warning bubbles
+    return;                            // and stop here: the panel never opens
+  }
+  showReview(collectData());           // valid -&gt; collect and open the review
+});
+
+/* Small helper: turn an array into readable text, or &quot;(empty)&quot; */
+function listOrEmpty(values) {
+  return values.length &gt; 0 ? values.join(&quot;, &quot;) : &quot;(empty)&quot;;
+}
+
+/* TASK 3 – Collect every value (array of { label, value }, in form order) */
+function collectData() {
+  const rows = [];
+
+  // Text-like fields: .value is always a string
+  const fullname = document.getElementById(&quot;fullname&quot;).value.trim();
+  const email = document.getElementById(&quot;email&quot;).value.trim();
+  const studentId = document.getElementById(&quot;studentId&quot;).value.trim();
+  const age = Number(document.getElementById(&quot;age&quot;).value);
+  const bio = document.getElementById(&quot;bio&quot;).value.trim();
+
+  // Single select – B1: show the option&#x27;s text (&quot;Computer Engineering&quot;),
+  // not its value (&quot;computer&quot;)
+  const majorSelect = document.getElementById(&quot;major&quot;);
+  const major = majorSelect.selectedOptions[0]?.text ?? &quot;&quot;;
+
+  // Radio group: only the checked one; ?. avoids an error if none is checked
+  const graduationRadio = document.querySelector(&#x27;input[name=&quot;graduation&quot;]:checked&#x27;);
+  const graduation = graduationRadio?.value ?? &quot;(none)&quot;;
+
+  // Checkboxes: ALL the checked ones -&gt; NodeList -&gt; array with [...] -&gt; map
+  const skills = [...document.querySelectorAll(&#x27;input[name=&quot;skills&quot;]:checked&#x27;)]
+    .map((cb) =&gt; cb.value);
+
+  // Select multiple: selectedOptions is an HTMLCollection -&gt; copy with [...]
+  // B1: option.text gives the readable label
+  const software = [...document.getElementById(&quot;software&quot;).selectedOptions]
+    .map((opt) =&gt; opt.text);
+
+  // Single checkbox: .checked is true / false
+  const consent = document.getElementById(&quot;consent&quot;).checked;
+
+  rows.push({ label: &quot;Full name&quot;, value: fullname });
+  rows.push({ label: &quot;Email&quot;, value: email });
+  rows.push({ label: &quot;Student ID&quot;, value: studentId });
+  rows.push({ label: &quot;Age&quot;, value: age });
+  rows.push({ label: &quot;Major&quot;, value: major });
+  rows.push({ label: &quot;Expected graduation&quot;, value: graduation });
+  rows.push({ label: &quot;Skills&quot;, value: listOrEmpty(skills) });
+  rows.push({ label: &quot;Software&quot;, value: listOrEmpty(software) });
+  rows.push({ label: &quot;Bio&quot;, value: bio || &quot;(empty)&quot; });
+  rows.push({ label: &quot;Consent&quot;, value: consent ? &quot;Yes&quot; : &quot;No&quot; });
+  return rows;
+}
+
+/* TASK 4 – Fill and open the review panel */
+function showReview(rows) {
+  list.textContent = &quot;&quot;;               // clear first: no duplicated rows
+  rows.forEach((row) =&gt; {
+    const dt = document.createElement(&quot;dt&quot;);
+    dt.textContent = row.label;        // textContent: user input stays plain text
+    const dd = document.createElement(&quot;dd&quot;);
+    dd.textContent = row.value;
+    list.appendChild(dt);
+    list.appendChild(dd);
+  });
+  form.classList.add(&quot;hidden&quot;);        // hide the form (its data stays in the page)
+  panel.classList.add(&quot;open&quot;);         // show the read-only panel
+}
+
+/* TASK 5 – Edit: close the panel and show the form again (no reload) */
+function closeReview() {
+  panel.classList.remove(&quot;open&quot;);
+  form.classList.remove(&quot;hidden&quot;);
+  document.getElementById(&quot;fullname&quot;).focus();   // B3: cursor back in Full name
+}
+editBtn.addEventListener(&quot;click&quot;, closeReview);
+
+/* B2 – Escape closes the panel, same as Edit */
+document.addEventListener(&quot;keydown&quot;, (e) =&gt; {
+  if (e.key === &quot;Escape&quot; &amp;&amp; panel.classList.contains(&quot;open&quot;)) {
+    closeReview();
+  }
+});
+
+/* TASK 6 – Confirm &amp; Submit: form.submit() sends the form WITHOUT firing the
+   &quot;submit&quot; event again, so our listener does not catch it (no loop). */
+confirmBtn.addEventListener(&quot;click&quot;, () =&gt; {
+  form.submit();
+});
+</code></pre></details>
+
+<nav class="pager" aria-label="Other labs"><a class="prev" href="../lab05-js-quiz/index.html"><small>← Lab 05</small>Five-Question JavaScript Quiz</a><a class="next" href="../lab07-fetch-quiz/index.html"><small>Lab 07 →</small>Live Quiz with fetch()</a></nav>
+  </article>
+</div>
+</main>
+<footer class="site"><div class="wrap">
+  <span>GIN446 – Web Programming · Fall 2026 (202710)</span>
+  <span>Angy Azzi</span>
+</div></footer>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

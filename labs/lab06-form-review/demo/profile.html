@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 06 – Student Profile</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+  <h1>Student profile</h1>
+  <p class="intro">Fill in the form, then review your answers before they are sent.</p>
+
+  <form id="profile-form" action="confirmation.html" method="get" novalidate>
+    <fieldset>
+      <legend>Identity</legend>
+      <label for="fullname">Full name</label>
+      <input id="fullname" name="fullname" type="text" required minlength="3" maxlength="60">
+
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" required>
+
+      <label for="studentId">Student ID <small>(8 digits)</small></label>
+      <input id="studentId" name="studentId" type="text" required pattern="\d{8}" inputmode="numeric">
+
+      <label for="age">Age <small>(17–70)</small></label>
+      <input id="age" name="age" type="number" required min="17" max="70">
+    </fieldset>
+
+    <fieldset>
+      <legend>Studies</legend>
+      <label for="major">Major</label>
+      <select id="major" name="major" required>
+        <option value="">Choose…</option>
+        <option value="computer">Computer Engineering</option>
+        <option value="telecom">Telecommunications Engineering</option>
+        <option value="electrical">Electrical Engineering</option>
+        <option value="mechanical">Mechanical Engineering</option>
+      </select>
+
+      <p class="label">Expected graduation</p>
+      <div class="options">
+        <label><input type="radio" name="graduation" value="fall" required> Fall</label>
+        <label><input type="radio" name="graduation" value="spring"> Spring</label>
+        <label><input type="radio" name="graduation" value="summer"> Summer</label>
+      </div>
+
+      <p class="label">Skills</p>
+      <div class="options">
+        <label><input type="checkbox" name="skills" value="programming"> Programming</label>
+        <label><input type="checkbox" name="skills" value="networking"> Networking</label>
+        <label><input type="checkbox" name="skills" value="ai"> AI</label>
+        <label><input type="checkbox" name="skills" value="design"> Design</label>
+      </div>
+
+      <label for="software">Software <small>(Ctrl/Cmd-click for several)</small></label>
+      <select id="software" name="software" multiple size="4">
+        <option value="matlab">MATLAB</option>
+        <option value="wireshark">Wireshark</option>
+        <option value="vscode">VS Code</option>
+        <option value="packettracer">Packet Tracer</option>
+      </select>
+    </fieldset>
+
+    <fieldset>
+      <legend>About you</legend>
+      <label for="bio">Short bio <small>(optional)</small></label>
+      <textarea id="bio" name="bio" rows="3" maxlength="300"></textarea>
+
+      <label class="inline"><input id="consent" name="consent" type="checkbox" required> I agree that my profile is stored for the course.</label>
+    </fieldset>
+
+    <button type="submit">Submit</button>
+  </form>
+
+  <section id="review" class="review" aria-labelledby="review-title">
+    <h2 id="review-title">Review before you submit</h2>
+    <p>Check your answers. Nothing has been sent yet.</p>
+    <dl id="review-list"></dl>
+    <div class="buttons">
+      <button type="button" id="edit-btn" class="secondary">Edit</button>
+      <button type="button" id="confirm-btn">Confirm &amp; Submit</button>
+    </div>
+  </section>
+</main>
+<script src="review.js"></script>
+</body>
+</html>

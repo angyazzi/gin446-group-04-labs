@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 07 – Live Quiz with fetch() | GIN446</title>
+<meta name="description" content="GIN446 – Web Programming lab reports – Angy Azzi">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script><script>window.addEventListener("DOMContentLoaded",()=>{if(window.hljs)document.querySelectorAll("pre code[class*=language-]").forEach(e=>hljs.highlightElement(e));});</script>
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <a class="home" href="../../index.html">GIN446 <span>· Web Programming</span></a>
+  <nav aria-label="Site"><a href="../../index.html#labs">All labs</a></nav>
+</div></header>
+<main>
+<section class="lab-head"><div class="wrap">
+  <p class="crumb"><a href="../../index.html">← All labs</a></p>
+  <p class="num">Lab 07</p>
+  <h1>Live Quiz with fetch()</h1>
+  <p class="summary">Questions loaded from JSON files with fetch() and Promise.all, validated one by one, with error handling, a retry button and a best score in localStorage.</p>
+  <ul class="meta"><li><strong>Chapter 8 · JavaScript 3</strong></li><li>Angy Azzi</li></ul>
+  <div class="actions"><a class="btn primary" href="demo/quiz.html" target="_blank" rel="noopener">Play the quiz ↗</a></div>
+</div></section>
+<div class="wrap layout">
+  <aside class="toc"><p>On this page</p><ol><li><a href="#what-was-built">What was built</a></li><li><a href="#tasks">Tasks</a></li><li><a href="#source-files">Source files</a></li></ol></aside>
+  <article class="report">
+<h2 id="what-was-built">What was built</h2>
+<p>A quiz whose questions are <strong>not</strong> written in the JavaScript: they are downloaded from <code>data/questions.json</code> and <code>data/quiz-info.json</code> with <code>fetch()</code>. Each question is checked before it is used, broken ones are skipped with a warning, network and JSON errors show a message with a <strong>Retry</strong> button, and the best score is kept in <code>localStorage</code>.</p>
+<div class="preview">
+  <div class="preview-bar">
+    <div class="dots"><i></i><i></i><i></i></div>
+    <div class="sizes" role="group" aria-label="Preview width">
+      <button type="button" data-width="100%" aria-pressed="true">Desktop</button>
+      <button type="button" data-width="768" aria-pressed="false">Tablet</button>
+      <button type="button" data-width="375" aria-pressed="false">Phone</button>
+    </div>
+    <a href="demo/quiz.html" target="_blank" rel="noopener">Open in a new tab ↗</a>
+  </div>
+  <div class="preview-stage"><iframe src="demo/quiz.html" title="Live demo: Live Quiz with fetch()" loading="lazy"></iframe></div>
+</div>
+<div class="callout">
+<p>
+<code>questions.json</code> contains two broken entries on purpose (an empty question and an answer index out of range), so the yellow “2 question(s) skipped” warning is expected: it shows Task 2 and Task 3.2 working.
+</p>
+</div>
+<h2 id="tasks">Tasks</h2>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Task</th>
+<th>Function</th>
+<th>Key idea</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1 – Download one JSON file</td>
+<td><code>getJSON(url)</code></td>
+<td><code>await fetch()</code>, throw if <code>!response.ok</code>, then <code>await response.json()</code></td>
+</tr>
+<tr class="even">
+<td>2 – Check one question</td>
+<td><code>validateQuestion(q)</code></td>
+<td>Throws <code>Error</code> for missing text or fewer than 2 choices, <code>RangeError</code> for a bad answer index</td>
+</tr>
+<tr class="odd">
+<td>3 – Load the quiz</td>
+<td><code>loadQuiz()</code></td>
+<td>Loader on, both files in parallel with <code>Promise.all</code>, invalid questions skipped, <code>try / catch / finally</code></td>
+</tr>
+<tr class="even">
+<td>4 – Show and check</td>
+<td><code>showQuestion()</code>, <code>checkAnswer(i)</code></td>
+<td>One button per choice, lock the choices, highlight the right one, feedback</td>
+</tr>
+<tr class="odd">
+<td>5 – Best score</td>
+<td><code>readBestScore()</code>, <code>saveBestScore()</code></td>
+<td>JSON in <code>localStorage</code>; a corrupted value is removed; scores compared as ratios</td>
+</tr>
+<tr class="even">
+<td>6 – Result</td>
+<td><code>finishQuiz()</code></td>
+<td>Percentage, pass/fail against <code>passMark</code>, “New best score!”</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="task-1-getjson">Task 1 – <code>getJSON</code></h3>
+<pre><code class="language-js">async function getJSON(url) {
+  const response = await fetch(url);                     // 1.1
+  if (!response.ok) {                                    // 1.2
+    throw new Error(`HTTP ${response.status} for ${url}`);
+  }
+  return await response.json();                          // 1.3
+}</code></pre>
+<p><code>fetch()</code> only rejects on a network failure. A 404 or 500 still resolves, which is why <code>response.ok</code> has to be checked by hand.</p>
+<h3 id="task-3-parallel-requests-and-error-handling">Task 3 – Parallel requests and error handling</h3>
+<pre><code class="language-js">const infoPromise = getJSON(INFO_URL);
+const questionsPromise = getJSON(QUESTIONS_URL);
+const [quizInfo, all] = await Promise.all([infoPromise, questionsPromise]);</code></pre>
+<p>Both requests start before either is awaited, so they run at the same time. The single <code>catch</code> handles every failure (network, HTTP status, invalid JSON, no valid question), and <code>finally</code> always hides the loader. <code>questions</code> is reset at the start, so <strong>Retry</strong> doesn’t duplicate questions.</p>
+<h3 id="task-5-best-score-in-localstorage">Task 5 – Best score in <code>localStorage</code></h3>
+<pre><code class="language-js">function saveBestScore(score, total) {
+  const best = readBestScore();
+  if (best === null || score / total &gt; best.score / best.total) {
+    localStorage.setItem(BEST_KEY, JSON.stringify({
+      score,
+      total,
+      date: new Date().toLocaleDateString()
+    }));
+    return true;
+  }
+  return false;
+}</code></pre>
+<p><code>localStorage</code> only stores strings, so the object goes through <code>JSON.stringify</code> and comes back with <code>JSON.parse</code> inside a <code>try</code>. Comparing ratios keeps quizzes of different lengths comparable.</p>
+<div class="callout note">
+<p>
+Only <code>quiz.js</code> was in the files, so the demo’s <code>quiz.html</code>, <code>style.css</code> and the two JSON files were rebuilt to match the IDs and data format the script expects. <code>quiz.js</code> is the submitted file, unchanged.
+</p>
+</div>
+<h2 id="source-files">Source files</h2>
+<details class="src"><summary>quiz.js <span>229 lines · <a href="demo/quiz.js">raw</a></span></summary>
+<pre><code class="language-javascript">/* GIN446 – Chapter 8 - JavaScript Part 3 – Lab: Live Quiz with fetch()
+   COMPLETED FILE – all 6 TODO tasks done.
+   The questions are NOT written in this file: they are loaded from data/questions.json
+   with fetch(). Open quiz.html with VS Code Live Server (fetch does not work from file://). */
+
+const INFO_URL = &quot;data/quiz-info.json&quot;;
+const QUESTIONS_URL = &quot;data/questions.json&quot;;
+const BEST_KEY = &quot;gin446-best-score&quot;;        // localStorage key
+
+let info = null;        // contents of quiz-info.json  { title, passMark, version }
+let questions = [];     // valid questions only
+let current = 0;        // index of the question on screen
+let score = 0;
+
+// ---------- given helpers ----------
+const $ = (id) =&gt; document.getElementById(id);
+function show(id) { $(id).classList.remove(&quot;hidden&quot;); }
+function hide(id) { $(id).classList.add(&quot;hidden&quot;); }
+function wait(ms) {                                     // a Promise fulfilled after ms
+  return new Promise((resolve) =&gt; setTimeout(resolve, ms));
+}
+
+// ---------- TASK 1 – download and parse one JSON file ----------
+async function getJSON(url) {
+  const response = await fetch(url);                                  // 1.1
+  if (!response.ok) {                                                 // 1.2
+    throw new Error(`HTTP ${response.status} for ${url}`);
+  }
+  return await response.json();                                       // 1.3
+}
+
+// ---------- TASK 2 – check one question; throw if it is not usable ----------
+function validateQuestion(q) {
+  // 2.1 non-empty string
+  if (typeof q.question !== &quot;string&quot; || q.question.trim() === &quot;&quot;) {
+    throw new Error(&quot;missing question text&quot;);
+  }
+  // 2.2 array with at least 2 choices
+  if (!Array.isArray(q.choices) || q.choices.length &lt; 2) {
+    throw new Error(&quot;needs at least 2 choices&quot;);
+  }
+  // 2.3 integer index inside the choices array
+  if (!Number.isInteger(q.answer) || q.answer &lt; 0 || q.answer &gt;= q.choices.length) {
+    throw new RangeError(&quot;answer index out of range: &quot; + q.answer);
+  }
+}
+
+// ---------- TASK 3 – load the quiz: loader, parallel requests, errors ----------
+async function loadQuiz() {
+  hide(&quot;error&quot;); hide(&quot;warning&quot;); hide(&quot;quiz&quot;); hide(&quot;result&quot;);
+  show(&quot;loader&quot;);
+  questions = [];                       // reset, so &quot;Retry&quot; does not duplicate questions
+
+  try {
+    // 3.1 parallel requests
+    await wait(600);                    // simulates a slow network
+    const infoPromise = getJSON(INFO_URL);
+    const questionsPromise = getJSON(QUESTIONS_URL);
+    const [quizInfo, all] = await Promise.all([infoPromise, questionsPromise]);
+    info = quizInfo;
+
+    // 3.2 keep only valid questions
+    const skipped = [];
+    all.forEach((q, i) =&gt; {
+      try {
+        validateQuestion(q);
+        questions.push(q);
+      } catch (err) {
+        skipped.push(`#${i + 1} ${err.name}: ${err.message}`);
+      }
+    });
+
+    if (questions.length === 0) {
+      throw new Error(&quot;the file contains no valid question&quot;);
+    }
+    if (skipped.length &gt; 0) {
+      $(&quot;warning&quot;).textContent =
+        `${skipped.length} question(s) skipped – ` + skipped.join(&quot; | &quot;);
+      show(&quot;warning&quot;);
+    }
+
+    // 3.3 start
+    $(&quot;quiz-title&quot;).textContent = info.title;
+    startQuiz();
+
+  } catch (error) {
+    // 3.4 any failure: network, HTTP status, bad JSON, no valid question
+    $(&quot;error-msg&quot;).textContent = &quot;Could not load the quiz: &quot; + error.message;
+    show(&quot;error&quot;);
+  } finally {
+    hide(&quot;loader&quot;);
+  }
+}
+
+// ---------- TASK 4 – display a question and check the answer (Chapter 7) ----------
+function startQuiz() {                                  // given
+  current = 0;
+  score = 0;
+  hide(&quot;result&quot;);
+  show(&quot;quiz&quot;);
+  showQuestion();
+}
+
+function showQuestion() {
+  const q = questions[current];
+  $(&quot;progress&quot;).textContent = `Question ${current + 1} / ${questions.length}`;
+  $(&quot;question&quot;).textContent = q.question;
+  $(&quot;feedback&quot;).textContent = &quot;&quot;;
+  $(&quot;feedback&quot;).className = &quot;feedback&quot;;
+  $(&quot;next&quot;).disabled = true;
+  $(&quot;next&quot;).textContent = current === questions.length - 1 ? &quot;See my score&quot; : &quot;Next&quot;;
+
+  const box = $(&quot;choices&quot;);
+  box.textContent = &quot;&quot;;                                 // remove the previous buttons
+
+  // 4.1 one button per choice
+  q.choices.forEach((choice, i) =&gt; {
+    const btn = document.createElement(&quot;button&quot;);
+    btn.className = &quot;choice&quot;;
+    btn.textContent = choice;
+    btn.addEventListener(&quot;click&quot;, () =&gt; checkAnswer(i));
+    box.appendChild(btn);
+  });
+}
+
+function checkAnswer(i) {
+  const q = questions[current];
+  const buttons = $(&quot;choices&quot;).querySelectorAll(&quot;button&quot;);
+
+  // 4.2 lock the choices and highlight the right one
+  buttons.forEach((b) =&gt; { b.disabled = true; });
+  buttons[q.answer].classList.add(&quot;correct&quot;);
+
+  // 4.3 feedback
+  if (i === q.answer) {
+    score++;
+    $(&quot;feedback&quot;).textContent = &quot;Correct!&quot;;
+    $(&quot;feedback&quot;).classList.add(&quot;ok&quot;);
+  } else {
+    buttons[i].classList.add(&quot;wrong&quot;);
+    $(&quot;feedback&quot;).textContent = &quot;Wrong – the answer is: &quot; + q.choices[q.answer];
+    $(&quot;feedback&quot;).classList.add(&quot;bad&quot;);
+  }
+
+  // 4.4
+  $(&quot;next&quot;).disabled = false;
+}
+
+$(&quot;next&quot;).addEventListener(&quot;click&quot;, function () {     // given
+  current++;
+  if (current &lt; questions.length) {
+    showQuestion();
+  } else {
+    finishQuiz();
+  }
+});
+
+// ---------- TASK 5 – best score in localStorage (JSON) ----------
+function readBestScore() {
+  // 5.1
+  const text = localStorage.getItem(BEST_KEY);
+  if (text === null) return null;
+
+  // 5.2
+  try {
+    const best = JSON.parse(text);
+    if (typeof best.score !== &quot;number&quot; || typeof best.total !== &quot;number&quot;) {
+      throw new Error(&quot;corrupted best score&quot;);
+    }
+    return best;
+  } catch (err) {
+    localStorage.removeItem(BEST_KEY);                  // corrupted value
+    return null;
+  }
+}
+
+function saveBestScore(score, total) {
+  // 5.3 compare ratios, so quizzes with different lengths are comparable
+  const best = readBestScore();
+  if (best === null || score / total &gt; best.score / best.total) {
+    localStorage.setItem(BEST_KEY, JSON.stringify({
+      score,
+      total,
+      date: new Date().toLocaleDateString()
+    }));
+    return true;
+  }
+  return false;
+}
+
+function showBestScore() {                              // given
+  const best = readBestScore();
+  $(&quot;best&quot;).textContent = best ? `Best score: ${best.score} / ${best.total} (${best.date})` : &quot;Best score: – (no game yet)&quot;;
+}
+
+// ---------- TASK 6 – result ----------
+function finishQuiz() {
+  hide(&quot;quiz&quot;);
+  show(&quot;result&quot;);
+
+  // 6.1
+  const total = questions.length;
+  const percent = Math.round(score / total * 100);
+  $(&quot;score&quot;).textContent = `${score} / ${total}  (${percent} %)`;
+
+  // 6.2
+  const verdict = $(&quot;verdict&quot;);
+  if (percent &gt;= info.passMark) {
+    verdict.textContent = &quot;Passed ✔&quot;;
+    verdict.className = &quot;verdict ok&quot;;
+  } else {
+    verdict.textContent = `Not passed – ${info.passMark} % needed`;
+    verdict.className = &quot;verdict bad&quot;;
+  }
+
+  // 6.3
+  if (saveBestScore(score, total)) {
+    verdict.textContent += &quot; · New best score!&quot;;
+  }
+  showBestScore();
+}
+
+$(&quot;retry&quot;).addEventListener(&quot;click&quot;, loadQuiz);         // given
+$(&quot;restart&quot;).addEventListener(&quot;click&quot;, startQuiz);
+
+// ---------- start ----------
+showBestScore();
+loadQuiz();
+</code></pre></details>
+<details class="src"><summary>quiz-info.json <span>6 lines · <a href="demo/data/quiz-info.json">raw</a></span></summary>
+<pre><code class="language-json">{
+  &quot;title&quot;: &quot;Chapter 8 – fetch, Promises and JSON&quot;,
+  &quot;passMark&quot;: 60,
+  &quot;version&quot;: &quot;1.0&quot;
+}
+</code></pre></details>
+<details class="src"><summary>questions.json <span>43 lines · <a href="demo/data/questions.json">raw</a></span></summary>
+<pre><code class="language-json">[
+  {
+    &quot;question&quot;: &quot;What does fetch() return?&quot;,
+    &quot;choices&quot;: [&quot;The response body as text&quot;, &quot;A Promise&quot;, &quot;A JSON object&quot;, &quot;Nothing (undefined)&quot;],
+    &quot;answer&quot;: 1
+  },
+  {
+    &quot;question&quot;: &quot;Which property is true only when the HTTP status is between 200 and 299?&quot;,
+    &quot;choices&quot;: [&quot;response.status&quot;, &quot;response.ok&quot;, &quot;response.success&quot;, &quot;response.done&quot;],
+    &quot;answer&quot;: 1
+  },
+  {
+    &quot;question&quot;: &quot;Which method turns the body of a Response into a JavaScript object?&quot;,
+    &quot;choices&quot;: [&quot;response.json()&quot;, &quot;JSON.stringify()&quot;, &quot;response.text()&quot;, &quot;JSON.object()&quot;],
+    &quot;answer&quot;: 0
+  },
+  {
+    &quot;question&quot;: &quot;Promise.all([p1, p2]) is fulfilled when…&quot;,
+    &quot;choices&quot;: [&quot;the first promise is fulfilled&quot;, &quot;both promises are fulfilled&quot;, &quot;at least one promise is rejected&quot;, &quot;after a fixed delay&quot;],
+    &quot;answer&quot;: 1
+  },
+  {
+    &quot;question&quot;: &quot;What does localStorage store?&quot;,
+    &quot;choices&quot;: [&quot;Strings only&quot;, &quot;Any JavaScript object&quot;, &quot;Numbers only&quot;, &quot;Functions&quot;],
+    &quot;answer&quot;: 0
+  },
+  {
+    &quot;question&quot;: &quot;Which keyword can only be used inside an async function (or a module)?&quot;,
+    &quot;choices&quot;: [&quot;then&quot;, &quot;await&quot;, &quot;yield&quot;, &quot;return&quot;],
+    &quot;answer&quot;: 1
+  },
+  {
+    &quot;question&quot;: &quot;&quot;,
+    &quot;choices&quot;: [&quot;broken entry: empty question text&quot;, &quot;kept on purpose to test validateQuestion()&quot;],
+    &quot;answer&quot;: 0
+  },
+  {
+    &quot;question&quot;: &quot;What does JSON.parse(&#x27;{\&quot;a\&quot;: 1}&#x27;) return?&quot;,
+    &quot;choices&quot;: [&quot;An object { a: 1 }&quot;, &quot;The string &#x27;{\&quot;a\&quot;: 1}&#x27;&quot;],
+    &quot;answer&quot;: 5
+  }
+]
+</code></pre></details>
+
+<nav class="pager" aria-label="Other labs"><a class="prev" href="../lab06-form-review/index.html"><small>← Lab 06</small>Review Before You Submit</a><a class="next" href="../lab08-flask/index.html"><small>Lab 08 →</small>Never Trust the Browser: Server-Side Validation</a></nav>
+  </article>
+</div>
+</main>
+<footer class="site"><div class="wrap">
+  <span>GIN446 – Web Programming · Fall 2026 (202710)</span>
+  <span>Angy Azzi</span>
+</div></footer>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

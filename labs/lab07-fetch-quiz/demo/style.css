@@ -1,0 +1,31 @@
+/* Lab 07 page styles (rebuilt: the course starter CSS was not available) */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Arial, Helvetica, sans-serif; line-height: 1.5; color: #1b1e3f; background: #f6f7fb; }
+.page { max-width: 620px; margin: 0 auto; padding: 32px 20px 48px; }
+header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 18px; }
+h1 { margin: 0; font-size: 1.6rem; }
+.best { margin: 0; color: #5f6486; font-size: .9rem; }
+.hidden { display: none !important; }
+.loader { display: flex; align-items: center; gap: 10px; color: #5f6486; padding: 20px 0; }
+.spinner { width: 18px; height: 18px; border: 3px solid #dfe3f3; border-top-color: #4451c8; border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.box { padding: 12px 16px; border-radius: 10px; margin: 0 0 16px; }
+.box p { margin: 0 0 10px; }
+.error { background: #fdecea; border: 1px solid #f2b3ad; color: #8c1d16; }
+.warning { background: #fdf1dc; border: 1px solid #f0cf97; color: #7a4800; font-size: .9rem; }
+.card { background: #fff; border: 1px solid #dfe3f3; border-radius: 12px; padding: 22px; }
+.progress { margin: 0 0 6px; font-size: .85rem; color: #5f6486; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.card h2 { margin: 0 0 16px; font-size: 1.2rem; }
+.choices { display: grid; gap: 8px; margin-bottom: 12px; }
+.choice { text-align: left; padding: 11px 14px; font: inherit; color: #1b1e3f; background: #f6f7fb; border: 2px solid #dfe3f3; border-radius: 8px; cursor: pointer; }
+.choice:hover:not(:disabled) { border-color: #4451c8; }
+.choice:disabled { cursor: default; }
+.choice.correct { background: #e3f4ea; border-color: #1d7a4f; }
+.choice.wrong { background: #fdecea; border-color: #b3261e; }
+.feedback { min-height: 1.5em; font-weight: 700; margin: 0 0 12px; }
+.feedback.ok, .verdict.ok { color: #1d7a4f; }
+.feedback.bad, .verdict.bad { color: #b3261e; }
+.score { font-size: 2rem; font-weight: 700; margin: 0; }
+.verdict { font-weight: 700; margin: 4px 0 18px; }
+button#next, button#restart, button#retry { padding: 10px 22px; font: inherit; font-weight: 700; color: #fff; background: #4451c8; border: 0; border-radius: 8px; cursor: pointer; }
+button:disabled#next { background: #b9bfe0; cursor: not-allowed; }

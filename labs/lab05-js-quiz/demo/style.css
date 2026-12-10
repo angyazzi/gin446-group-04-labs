@@ -1,0 +1,19 @@
+/* Lab 05 page styles (rebuilt: the course starter CSS was not available) */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Arial, Helvetica, sans-serif; line-height: 1.5; color: #1b1e3f; background: #f6f7fb; }
+.page { max-width: 680px; margin: 0 auto; padding: 32px 20px 48px; }
+h1 { margin: 0 0 6px; font-size: 1.7rem; }
+.intro { margin: 0 0 22px; color: #5f6486; }
+.question { background: #fff; border: 1px solid #dfe3f3; border-radius: 10px; padding: 16px 18px; margin-bottom: 14px; }
+.question-text { margin: 0 0 10px; font-weight: 700; }
+.choice { display: block; padding: 6px 8px; border-radius: 6px; cursor: pointer; }
+.choice:hover { background: #eef0fb; }
+.submit { margin: 8px 0 20px; padding: 11px 22px; font-size: 1rem; font-weight: 700; color: #fff; background: #4451c8; border: 0; border-radius: 8px; cursor: pointer; }
+.submit:hover { background: #343fa8; }
+.score { font-size: 1.3rem; font-weight: 700; margin: 0 0 4px; }
+.message { margin: 0 0 14px; color: #5f6486; }
+.line { margin: 6px 0; padding: 8px 12px; border-radius: 6px; border-left: 4px solid; }
+.line.correct { background: #e3f4ea; border-color: #1d7a4f; }
+.line.wrong { background: #fdecea; border-color: #b3261e; }
+.line.unanswered { background: #fdf1dc; border-color: #9a5b00; }
+.hint { color: #9a5b00; }

@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 04 – AI-Assisted CSS Grid | GIN446</title>
+<meta name="description" content="GIN446 – Web Programming lab reports – Angy Azzi">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script><script>window.addEventListener("DOMContentLoaded",()=>{if(window.hljs)document.querySelectorAll("pre code[class*=language-]").forEach(e=>hljs.highlightElement(e));});</script>
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <a class="home" href="../../index.html">GIN446 <span>· Web Programming</span></a>
+  <nav aria-label="Site"><a href="../../index.html#labs">All labs</a></nav>
+</div></header>
+<main>
+<section class="lab-head"><div class="wrap">
+  <p class="crumb"><a href="../../index.html">← All labs</a></p>
+  <p class="num">Lab 04</p>
+  <h1>AI-Assisted CSS Grid</h1>
+  <p class="summary">A responsive six-card grid (3 / 2 / 1 columns) built by hand first, then reviewed with AI, with every suggestion accepted, modified or rejected on purpose.</p>
+  <ul class="meta"><li><strong>CSS Grid</strong></li><li>Angy Azzi</li><li>December 3, 2026</li></ul>
+  <div class="actions"><a class="btn primary" href="demo/index.html" target="_blank" rel="noopener">Open the grid page ↗</a><a class="btn" href="../reports/GIN446_Lab04_Angy_Azzi.pdf">Original report (PDF)</a></div>
+</div></section>
+<div class="wrap layout">
+  <aside class="toc"><p>On this page</p><ol><li><a href="#what-was-built">What was built</a></li><li><a href="#part-1-manual-grid-no-ai">Part 1 – Manual grid (no AI)</a></li><li><a href="#part-2-ai-as-tutor-and-reviewer">Part 2 – AI as tutor and reviewer</a></li><li><a href="#part-3-responsive-grid">Part 3 – Responsive grid</a></li><li><a href="#questions">Questions</a></li><li><a href="#homework">Homework</a></li><li><a href="#source-files">Source files</a></li></ol></aside>
+  <article class="report">
+<h2 id="what-was-built">What was built</h2>
+<p>A page with a Flexbox navigation bar and a <strong>CSS Grid</strong> of six cards: 3 columns on desktop, 2 on tablet and 1 on mobile. The starter HTML was used unchanged; all the layout work is in <code>style.css</code>. AI (Claude) was used as a tutor and reviewer after the manual grid worked, and every interaction is recorded in <a href="AI_LOG.md"><code>AI_LOG.md</code></a>.</p>
+<div class="preview">
+  <div class="preview-bar">
+    <div class="dots"><i></i><i></i><i></i></div>
+    <div class="sizes" role="group" aria-label="Preview width">
+      <button type="button" data-width="100%" aria-pressed="true">Desktop</button>
+      <button type="button" data-width="768" aria-pressed="false">Tablet</button>
+      <button type="button" data-width="375" aria-pressed="false">Phone</button>
+    </div>
+    <a href="demo/index.html" target="_blank" rel="noopener">Open in a new tab ↗</a>
+  </div>
+  <div class="preview-stage"><iframe src="demo/index.html" title="Live demo: AI-Assisted CSS Grid" loading="lazy"></iframe></div>
+</div>
+<h2 id="part-1-manual-grid-no-ai">Part 1 – Manual grid (no AI)</h2>
+<pre><code class="language-css">nav {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: #2c5282;
+  padding: 10px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}</code></pre>
+<ul>
+<li><strong>Grid container:</strong> <code>&lt;main class="cards"&gt;</code>, because it has <code>display: grid</code>.</li>
+<li><strong>Grid items:</strong> the six <code>&lt;section class="card"&gt;</code> elements, its direct children.</li>
+<li><code>display: grid</code> turns the element into a grid, so its children are placed in rows and columns instead of stacking.</li>
+<li><code>repeat(3, 1fr)</code> is shorthand for <code>1fr 1fr 1fr</code>: three columns, each getting one equal share of the free space.</li>
+<li><code>gap: 20px</code> puts 20 px between every row and column, but not around the outside, so the cards need no margins.</li>
+</ul>
+<h2 id="part-2-ai-as-tutor-and-reviewer">Part 2 – AI as tutor and reviewer</h2>
+<p>The CSS was pasted into Claude with the lab’s review prompt, then the tutor prompt. The AI was asked to explain and review, not to rewrite.</p>
+<p>Key point from the tutor answer: with <code>gap: 20px</code>, three columns of 33.33 % overflow, because 3 × 33.33 % + 2 × 20 px is wider than 100 %. With <code>1fr</code>, the gap is subtracted first and only the remaining space is shared, so it always fits.</p>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>AI suggestion</th>
+<th>Decision</th>
+<th>Reason</th>
+<th>Verification</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>box-sizing: border-box</code> on all elements</td>
+<td>ACCEPT</td>
+<td>Without it, padding is added on top of the column width and can cause small overflows</td>
+<td>DevTools: card width matches the column width exactly</td>
+</tr>
+<tr class="even">
+<td><code>max-width</code> and <code>margin: 0 auto</code> on <code>.cards</code></td>
+<td>ACCEPT</td>
+<td>At 1920 px the cards became very wide and hard to read</td>
+<td>At 1440 and 1920 px the grid stays centred at 1200 px max</td>
+</tr>
+<tr class="odd">
+<td><code>repeat(auto-fit, minmax(250px, 1fr))</code> instead of fixed counts</td>
+<td>MODIFY</td>
+<td>The lab requires exactly 3 / 2 / 1 columns; auto-fit picks the count from the width and can give 4. Kept <code>repeat(n, 1fr)</code> with media queries; auto-fit only in the debugging fix</td>
+<td>Compared both at 768 and 1440 px</td>
+</tr>
+<tr class="even">
+<td>Replace <code>gap</code> with margins on each card</td>
+<td>REJECT</td>
+<td>The lab requires <code>gap</code>; margins add space on the outer edges and double up between cards</td>
+<td>Not applied</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="part-3-responsive-grid">Part 3 – Responsive grid</h2>
+<pre><code class="language-css">/* Tablet: 2 columns */
+@media (max-width: 1024px) {
+  .cards { grid-template-columns: repeat(2, 1fr); }
+}
+/* Mobile: 1 column */
+@media (max-width: 600px) {
+  .cards { grid-template-columns: 1fr; padding: 12px; }
+  nav { flex-direction: column; align-items: center; }
+}</code></pre>
+<p>AI review: the breakpoints were correct; it pointed out that the nav links could overflow at 375 px and suggested <code>flex-wrap: wrap</code>. Accepted, and the links were also stacked in a column on mobile.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Width</th>
+<th>Columns shown</th>
+<th>Horizontal scroll</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1440 px (desktop)</td>
+<td>3</td>
+<td>None</td>
+</tr>
+<tr class="even">
+<td>768 px (tablet)</td>
+<td>2</td>
+<td>None</td>
+</tr>
+<tr class="odd">
+<td>375 px (mobile)</td>
+<td>1</td>
+<td>None</td>
+</tr>
+</tbody>
+</table></div>
+<div class="gallery">
+<figure>
+<a href="img/desktop-1440.png"><img src="img/desktop-1440.png" alt="Desktop, 3 columns" loading="lazy"></a>
+<figcaption>
+Desktop, 1440 px: 3 columns
+</figcaption>
+</figure>
+<figure>
+<a href="img/tablet-768.png"><img src="img/tablet-768.png" alt="Tablet, 2 columns" loading="lazy"></a>
+<figcaption>
+Tablet, 768 px: 2 columns
+</figcaption>
+</figure>
+<figure>
+<a href="img/mobile-375.png"><img class="narrow" src="img/mobile-375.png" alt="Mobile, 1 column" loading="lazy"></a>
+<figcaption>
+Mobile, 375 px: 1 column
+</figcaption>
+</figure>
+</div>
+<h2 id="questions">Questions</h2>
+<div class="qa">
+<h3>
+<ol type="1">
+<li>What does 1fr mean?
+</h3>
+<p>
+<code>fr</code> means “fraction of the free space”. After fixed sizes and gaps are taken out, the space left in the grid is split into shares, and <code>1fr</code> is one share. In <code>1fr 2fr</code> the second column gets twice as much as the first.
+</p>
+</div>
+<div class="qa">
+<h3>
+<ol start="2" type="1">
+<li>Why is Grid more suitable than Flexbox for the six-card area?
+</h3>
+<p>
+The cards form rows and columns at the same time, a two-dimensional layout. Grid controls both directions, so every card in a column lines up and all columns stay equal. Flexbox works in one direction; a 3-column grid with it needs width calculations like <code>calc(33.33% - gap)</code>, and the last row can stretch unevenly.
+</p>
+</div>
+<div class="qa">
+<h3>
+<ol start="3" type="1">
+<li>What does repeat(3, 1fr) do?
+</h3>
+<p>
+It is shorthand for <code>1fr 1fr 1fr</code>: three columns that share the available width equally.
+</p>
+</div>
+<div class="qa">
+<h3>
+<ol start="4" type="1">
+<li>What is the purpose of gap?
+</h3>
+<p>
+It sets the space between rows and columns of the grid, only between items and never on the outer edges, so cards don’t need margins that would double up or push the layout out of line.
+</p>
+</div>
+<div class="qa">
+<h3>
+<ol start="5" type="1">
+<li>Name one AI suggestion you rejected or modified and explain why.
+</h3>
+<p>
+I modified the suggestion to use <code>repeat(auto-fit, minmax(250px, 1fr))</code>. It is responsive without media queries, but it decides the number of columns from the screen width, and the lab asks for exactly 3 / 2 / 1 columns; auto-fit can show 4 on a wide screen. I kept <code>repeat(n, 1fr)</code> with media queries.
+</p>
+</div></li>
+</ol></li>
+</ol></li>
+</ol></li>
+</ol></li>
+</ol>
+<h2 id="homework">Homework</h2>
+<h3 id="complete-responsiveness">9.1 Complete responsiveness</h3>
+<p>Checked at 1440, 1024, 768, 600 and 375 px. No horizontal scrolling at any width; the nav wraps and stacks on mobile, so every link stays tappable, and the cards keep readable text at every size.</p>
+<h3 id="ai-debugging-challenge">9.2 AI debugging challenge</h3>
+<pre><code class="language-css">.cards {
+  display: grid;
+  grid-template-columns: 300px 300px 300px;
+  gap: 30px;
+  width: 100%;
+}</code></pre>
+<p><strong>Prediction (before AI):</strong> the grid needs 3 × 300 + 2 × 30 = 960 px. A 375 px screen is much narrower, so the cards won’t shrink and the page scrolls sideways; <code>width: 100%</code> doesn’t help, because fixed px columns ignore the container’s width. <strong>Tested:</strong> at 375 px the page became about 970 px wide.</p>
+<figure>
+<a href="img/debug-overflow-375.png"><img src="img/debug-overflow-375.png" alt="Broken 300px columns overflowing at 375px" loading="lazy" style="max-width:320px"></a>
+<figcaption>
+The broken 300 px columns overflowing at 375 px.
+</figcaption>
+</figure>
+<p>The AI explained that fixed pixel tracks cannot shrink and offered two fixes: <code>repeat(3, 1fr)</code> with media queries, or <code>auto-fit</code> with <code>minmax</code>. Correction implemented:</p>
+<pre><code class="language-css">.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 30px;
+}</code></pre>
+<p><code>auto-fit</code> fits as many columns as the width allows and stretches them to fill the row; <code>minmax(250px, 1fr)</code> keeps a column at least 250 px wide while letting it grow to one equal share. At 375 px only one column fits, so the cards stack; at 960 px and above three fit.</p>
+<h3 id="flexbox-or-grid-engineering-judgment">9.3 Flexbox or Grid? Engineering judgment</h3>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Scenario</th>
+<th>My first choice</th>
+<th>AI recommendation</th>
+<th>Final decision and reason</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Navigation menu</td>
+<td>Flexbox</td>
+<td>Flexbox</td>
+<td>Flexbox: links sit in one row (one dimension), and <code>flex-wrap</code> handles small screens</td>
+</tr>
+<tr class="even">
+<td>12-card product gallery</td>
+<td>Grid</td>
+<td>Grid with auto-fit and minmax</td>
+<td>Grid: rows and columns must line up (two dimensions); auto-fit gives 4 → 3 → 2 → 1 columns</td>
+</tr>
+<tr class="odd">
+<td>Login form</td>
+<td>Flexbox</td>
+<td>Grid for label/input alignment, or a Flexbox column</td>
+<td>Flexbox column: a simple form is fields stacked top to bottom. Grid is only worth it if labels sit beside inputs and must align</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="ai-bad-advice-critique">9.4 AI bad-advice critique</h3>
+<pre><code class="language-css">.card1 { margin-left: 10px; }
+.card2 { margin-left: 320px; }
+.card3 { margin-left: 630px; }</code></pre>
+<p><strong>My reasoning:</strong> this only looks right at the one width it was measured for. On a narrow screen card 3 starts 630 px from the left and runs off-screen; on a wide screen the cards don’t spread out. Every card is positioned by hand, so a seventh card or a width change means recalculating every number. The browser isn’t doing the layout; the numbers are.</p>
+<p><strong>AI review:</strong> it agreed the approach is fragile (“hard-coded positioning”) and recommended a grid container with <code>repeat(3, 1fr)</code> and <code>gap</code>, with media queries changing the column count. It added one point I hadn’t considered: margins on block elements still stack the cards vertically, so they shift them sideways without putting them side by side.</p>
+<h2 id="source-files">Source files</h2>
+<details class="src"><summary>index.html <span>35 lines · <a href="demo/index.html">raw</a></span></summary>
+<pre><code class="language-xml">&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+  &lt;title&gt;GIN446 Grid Lab&lt;/title&gt;
+  &lt;link rel=&quot;stylesheet&quot; href=&quot;style.css&quot;&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+  &lt;header&gt;
+    &lt;h1&gt;My Web Project&lt;/h1&gt;
+  &lt;/header&gt;
+
+  &lt;nav&gt;
+    &lt;a href=&quot;#&quot;&gt;Home&lt;/a&gt;
+    &lt;a href=&quot;#&quot;&gt;About&lt;/a&gt;
+    &lt;a href=&quot;#&quot;&gt;Services&lt;/a&gt;
+    &lt;a href=&quot;#&quot;&gt;Contact&lt;/a&gt;
+  &lt;/nav&gt;
+
+  &lt;main class=&quot;cards&quot;&gt;
+    &lt;section class=&quot;card&quot;&gt;&lt;h2&gt;Card 1&lt;/h2&gt;&lt;p&gt;Content goes here.&lt;/p&gt;&lt;/section&gt;
+    &lt;section class=&quot;card&quot;&gt;&lt;h2&gt;Card 2&lt;/h2&gt;&lt;p&gt;Content goes here.&lt;/p&gt;&lt;/section&gt;
+    &lt;section class=&quot;card&quot;&gt;&lt;h2&gt;Card 3&lt;/h2&gt;&lt;p&gt;Content goes here.&lt;/p&gt;&lt;/section&gt;
+    &lt;section class=&quot;card&quot;&gt;&lt;h2&gt;Card 4&lt;/h2&gt;&lt;p&gt;Content goes here.&lt;/p&gt;&lt;/section&gt;
+    &lt;section class=&quot;card&quot;&gt;&lt;h2&gt;Card 5&lt;/h2&gt;&lt;p&gt;Content goes here.&lt;/p&gt;&lt;/section&gt;
+    &lt;section class=&quot;card&quot;&gt;&lt;h2&gt;Card 6&lt;/h2&gt;&lt;p&gt;Content goes here.&lt;/p&gt;&lt;/section&gt;
+  &lt;/main&gt;
+
+  &lt;footer&gt;GIN446 Web Programming&lt;/footer&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre></details>
+<details class="src"><summary>style.css <span>96 lines · <a href="demo/style.css">raw</a></span></summary>
+<pre><code class="language-css">/* ===== Base ===== */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.5;
+  color: #222;
+  background: #f4f6f8;
+}
+
+header {
+  background: #1e3a5f;
+  color: #fff;
+  padding: 20px;
+  text-align: center;
+}
+
+header h1 {
+  margin: 0;
+}
+
+/* ===== Navigation: Flexbox (one-dimensional row of links) ===== */
+nav {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;          /* links wrap instead of overflowing on small screens */
+  gap: 10px;
+  background: #2c5282;
+  padding: 10px;
+}
+
+nav a {
+  color: #fff;
+  text-decoration: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+}
+
+nav a:hover {
+  background: #1e3a5f;
+}
+
+/* ===== Cards: CSS Grid (two-dimensional rows x columns) ===== */
+.cards {
+  display: grid;                          /* .cards = grid container */
+  grid-template-columns: repeat(3, 1fr);  /* desktop: 3 equal columns */
+  gap: 20px;                              /* space between rows and columns */
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.card {                                   /* each .card = grid item */
+  background: #fff;
+  border: 1px solid #d0d7de;
+  border-radius: 8px;
+  padding: 20px;
+}
+
+.card h2 {
+  margin-top: 0;
+  color: #1e3a5f;
+}
+
+footer {
+  text-align: center;
+  padding: 20px;
+  background: #1e3a5f;
+  color: #fff;
+}
+
+/* ===== Responsive ===== */
+
+/* Tablet: 2 columns */
+@media (max-width: 1024px) {
+  .cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Mobile: 1 column */
+@media (max-width: 600px) {
+  .cards {
+    grid-template-columns: 1fr;
+    padding: 12px;
+  }
+
+  nav {
+    flex-direction: column;
+    align-items: center;
+  }
+}
+</code></pre></details>
+<details class="src"><summary>AI_LOG.md <span>80 lines · <a href="AI_LOG.md">raw</a></span></summary>
+<pre><code class="language-markdown"># AI Development Log
+
+## Interaction 1
+
+Task:
+Understand my manual CSS Grid code for the six cards (display: grid, repeat(), fr, gap) before making it responsive.
+
+AI tool:
+Claude (Anthropic).
+
+My prompt:
+&quot;I am new to CSS Grid. Explain my CSS code line by line, especially display: grid, grid-template-columns, repeat(), fr, and gap. Do not rewrite my code. After the explanation, ask me three short questions to check whether I understand it.&quot;
+
+AI recommendation:
+It explained that .cards is the grid container and each .card is a grid item, that repeat(3, 1fr) means 1fr 1fr 1fr, and that gap only adds space between tracks. It recommended adding box-sizing: border-box and a max-width with margin: 0 auto on .cards.
+
+My decision:
+ACCEPT (box-sizing and max-width).
+
+Why:
+Without border-box, padding is added on top of the column width and can cause small overflows. Without max-width, the cards stretched too wide on large monitors and lines of text became hard to read.
+
+Verification:
+Inspected a card in Chrome DevTools: its width now matches the grid column exactly. Tested at 1440px and 1920px: the grid stays centred at 1200px.
+
+What I learned:
+fr shares the space that is left after gaps are removed, which is why it never overflows the way 33.33% columns do with a gap. The grid container controls the layout; the items don&#x27;t need margins or widths of their own.
+
+## Interaction 2
+
+Task:
+Fix the debugging-challenge CSS (grid-template-columns: 300px 300px 300px; gap: 30px) that overflows on a 375px screen.
+
+AI tool:
+Claude (Anthropic).
+
+My prompt:
+&quot;Why does this CSS Grid cause horizontal overflow on a 375px screen? Give me possible corrections, but explain each one. Don&#x27;t rewrite my whole stylesheet.&quot;
+
+AI recommendation:
+Fixed pixel tracks cannot shrink: 3 x 300px + 2 x 30px = 960px, wider than the screen. Fix 1: repeat(3, 1fr) plus media queries. Fix 2: repeat(auto-fit, minmax(250px, 1fr)).
+
+My decision:
+MODIFY
+
+Why:
+For the debugging challenge I used auto-fit with minmax(250px, 1fr), because it removes the overflow at any width without media queries. For my main page I kept repeat(3, 1fr) with media queries, because the lab requires exactly 3 / 2 / 1 columns and auto-fit can show 4 columns on wide screens.
+
+Verification:
+In DevTools at 375px the broken version made the page about 970px wide. After the fix the page width equals the screen width (375px) and the cards stack in one column. At 1440px three columns show.
+
+What I learned:
+auto-fit creates as many columns as fit, minmax(250px, 1fr) stops a column from getting narrower than 250px while letting it grow, and fr shares what is left. A layout that &quot;works&quot; on my laptop can still break on a phone if it uses fixed pixel widths.
+
+## Interaction 3
+
+Task:
+Review my responsive media queries for the 3 / 2 / 1 column requirement.
+
+AI tool:
+Claude (Anthropic).
+
+My prompt:
+&quot;Review my responsive CSS Grid. The requirement is 3 columns on desktop, 2 on tablet, and 1 on mobile. Identify problems and explain them. Do not provide a complete replacement stylesheet.&quot;
+
+AI recommendation:
+The breakpoints (1024px and 600px) were correct. The nav links could overflow at 375px; add flex-wrap: wrap to the nav.
+
+My decision:
+ACCEPT, and I also stacked the nav links in a column under 600px.
+
+Why:
+Four links with padding are close to 375px wide, so one long link name would push the page sideways.
+
+Verification:
+Tested at 1440px, 768px and 375px: 3, 2 and 1 columns, no horizontal scroll, all nav links visible.
+
+What I learned:
+Responsive work is not only about the main grid; small parts like the navigation can also cause overflow. Testing at real widths in DevTools catches this quickly.
+</code></pre></details>
+
+<nav class="pager" aria-label="Other labs"><a class="prev" href="../lab03-flexbox/index.html"><small>← Lab 03</small>Flexbox Homepage: CampusConnect</a><a class="next" href="../ch06-sum/index.html"><small>Ch06 Exercise →</small>Sum of Two Numbers</a></nav>
+  </article>
+</div>
+</main>
+<footer class="site"><div class="wrap">
+  <span>GIN446 – Web Programming · Fall 2026 (202710)</span>
+  <span>Angy Azzi</span>
+</div></footer>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

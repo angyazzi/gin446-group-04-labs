@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GIN446 – Web Programming – Lab Reports | Angy Azzi</title>
+<meta name="description" content="GIN446 – Web Programming lab reports – Angy Azzi">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css">
+
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <a class="home" href="index.html">GIN446 <span>· Web Programming</span></a>
+  <nav aria-label="Site"><a href="index.html#labs">All labs</a></nav>
+</div></header>
+<main class="wrap">
+<section class="hero">
+  <p class="eyebrow">GIN446 · Fall 2026 (202710)</p>
+  <h1>Web Programming lab reports</h1>
+  <p class="lead">Every lab and assignment of the course, from HTTP in DevTools to server-side validation with Flask. Each page has the full write-up, the code, the screenshots, and a live demo where the lab runs in the browser.</p>
+  <dl class="facts">
+    <div><dt>Student</dt><dd>Angy Azzi</dd></div>
+    <div><dt>Course</dt><dd>GIN446 – Web Programming</dd></div>
+    <div><dt>School</dt><dd>USEK · School of Engineering</dd></div>
+    <div><dt>Labs</dt><dd>10 reports · 7 live demos</dd></div>
+  </dl>
+</section>
+<div class="section-title" id="labs"><h2>Labs and assignments</h2><p>In course order</p></div>
+<ul class="lab-list">
+<li><a class="lab-card" href="labs/lab01-http-headers/index.html">
+  <div class="row"><span class="num">Lab 01</span><span class="chapter">HTTP</span></div>
+  <h3>HTTP Request and Response Headers</h3>
+  <p>Reading the status line, request headers, response headers and JSON payload of a request to httpbin.org in the DevTools Network tab.</p>
+  <ul class="tags"><li class="tag">DevTools</li><li class="tag">HTTP</li></ul>
+</a></li><li><a class="lab-card" href="labs/lab02-http-methods/index.html">
+  <div class="row"><span class="num">Lab 02</span><span class="chapter">HTTP</span></div>
+  <h3>HTTP Methods with CRUDCRUD</h3>
+  <p>Create, read, update and delete records on a REST API with fetch() from the DevTools Console, then inspect every request in the Network panel.</p>
+  <ul class="tags"><li class="tag">fetch()</li><li class="tag">REST</li></ul>
+</a></li><li><a class="lab-card" href="labs/ch04-css-campus-cafe/index.html">
+  <div class="row"><span class="num">CSS Assign 1 + 2</span><span class="chapter">Chapter 4 · CSS</span></div>
+  <h3>Campus Café: Site Shell and Components</h3>
+  <p>A two-page café site with one shared stylesheet: design tokens, header and nav, sticky footer, then buttons, alerts, a striped table and a form.</p>
+  <ul class="tags"><li class="tag live">Live demo</li><li class="tag">CSS</li><li class="tag">Flexbox</li></ul>
+</a></li><li><a class="lab-card" href="labs/lab03-flexbox/index.html">
+  <div class="row"><span class="num">Lab 03</span><span class="chapter">CSS Flexbox</span></div>
+  <h3>Flexbox Homepage: CampusConnect</h3>
+  <p>A semantic, accessible homepage for USEK student services, laid out entirely with Flexbox and checked at desktop, tablet, mobile and 200 % zoom.</p>
+  <ul class="tags"><li class="tag live">Live demo</li><li class="tag group">Group work</li><li class="tag">Flexbox</li><li class="tag">Accessibility</li></ul>
+</a></li><li><a class="lab-card" href="labs/lab04-css-grid/index.html">
+  <div class="row"><span class="num">Lab 04</span><span class="chapter">CSS Grid</span></div>
+  <h3>AI-Assisted CSS Grid</h3>
+  <p>A responsive six-card grid (3 / 2 / 1 columns) built by hand first, then reviewed with AI, with every suggestion accepted, modified or rejected on purpose.</p>
+  <ul class="tags"><li class="tag live">Live demo</li><li class="tag">CSS Grid</li><li class="tag">Responsive</li></ul>
+</a></li><li><a class="lab-card" href="labs/ch06-sum/index.html">
+  <div class="row"><span class="num">Ch06 Exercise</span><span class="chapter">Chapter 6 · JavaScript 1</span></div>
+  <h3>Sum of Two Numbers</h3>
+  <p>Reading two inputs, converting them to numbers, rejecting empty or invalid values, and showing the result with a template string.</p>
+  <ul class="tags"><li class="tag live">Live demo</li><li class="tag">JavaScript</li></ul>
+</a></li><li><a class="lab-card" href="labs/lab05-js-quiz/index.html">
+  <div class="row"><span class="num">Lab 05</span><span class="chapter">Chapter 6 · JavaScript 1</span></div>
+  <h3>Five-Question JavaScript Quiz</h3>
+  <p>Questions stored as objects in an array, rendered with template strings and loops, then scored with a per-question correction.</p>
+  <ul class="tags"><li class="tag live">Live demo</li><li class="tag group">Group work</li><li class="tag">JavaScript</li><li class="tag">Arrays</li></ul>
+</a></li><li><a class="lab-card" href="labs/lab06-form-review/index.html">
+  <div class="row"><span class="num">Lab 06</span><span class="chapter">Chapter 7 · JavaScript 2</span></div>
+  <h3>Review Before You Submit</h3>
+  <p>Intercepting a form's submit event, validating with the browser's rules, and showing a read-only review panel before the data is sent.</p>
+  <ul class="tags"><li class="tag live">Live demo</li><li class="tag">DOM</li><li class="tag">Forms</li></ul>
+</a></li><li><a class="lab-card" href="labs/lab07-fetch-quiz/index.html">
+  <div class="row"><span class="num">Lab 07</span><span class="chapter">Chapter 8 · JavaScript 3</span></div>
+  <h3>Live Quiz with fetch()</h3>
+  <p>Questions loaded from JSON files with fetch() and Promise.all, validated one by one, with error handling, a retry button and a best score in localStorage.</p>
+  <ul class="tags"><li class="tag live">Live demo</li><li class="tag">fetch()</li><li class="tag">Promises</li><li class="tag">localStorage</li></ul>
+</a></li><li><a class="lab-card" href="labs/lab08-flask/index.html">
+  <div class="row"><span class="num">Lab 08</span><span class="chapter">Chapter 9 · Python + Flask</span></div>
+  <h3>Never Trust the Browser: Server-Side Validation</h3>
+  <p>Proving that browser checks can be bypassed, then validating every field in Python with Flask, refilling the form with errors, and deploying on Render.</p>
+  <ul class="tags"><li class="tag">Python</li><li class="tag">Flask</li><li class="tag">Security</li></ul>
+</a></li>
+</ul>
+</main>
+<footer class="site"><div class="wrap">
+  <span>GIN446 – Web Programming · Fall 2026 (202710)</span>
+  <span>Angy Azzi</span>
+</div></footer>
+<script src="assets/site.js"></script>
+</body>
+</html>

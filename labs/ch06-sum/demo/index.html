@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sum of Two Numbers – GIN446 Ch06</title>
+<style>
+  body { font-family: Arial, Helvetica, sans-serif; background: #f6f7fb; color: #1b1e3f; margin: 0; padding: 40px 20px; }
+  .box { max-width: 420px; margin: 0 auto; background: #fff; border: 1px solid #dfe3f3; border-radius: 12px; padding: 24px; }
+  h1 { font-size: 1.4rem; margin: 0 0 18px; }
+  label { display: block; font-weight: 700; margin: 12px 0 4px; }
+  input { width: 100%; padding: 10px; font-size: 1rem; border: 1px solid #c8cde4; border-radius: 8px; box-sizing: border-box; }
+  button { margin-top: 18px; padding: 10px 22px; font-size: 1rem; font-weight: 700; color: #fff; background: #4451c8; border: 0; border-radius: 8px; cursor: pointer; }
+  #result { margin-top: 18px; padding: 12px 14px; border-radius: 8px; display: none; font-weight: 700; }
+  #result.ok { display: block; background: #e3f4ea; color: #1d7a4f; border: 1px solid #9fd6b5; }
+  #result.error { display: block; background: #fdecea; color: #b3261e; border: 1px solid #f2b3ad; }
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>Sum of two numbers</h1>
+  <label for="a">First number</label>
+  <input id="a" type="text" inputmode="decimal">
+  <label for="b">Second number</label>
+  <input id="b" type="text" inputmode="decimal">
+  <button type="button" onclick="onAdd()">Add</button>
+  <p id="result"></p>
+</div>
+<script>
+/* ===== PROVIDED HELPERS (rebuilt: the course starter file was not available) ===== */
+function getInput(id) {
+  return document.getElementById(id).value.trim();
+}
+function showResult(text, cssClass) {
+  const p = document.getElementById("result");
+  p.textContent = text;
+  p.className = cssClass;
+}
+
+/* ===== YOUR CODE ===== */
+// TODO 1: return the sum of a and b
+function sum(a, b) {
+  return a + b;
+}
+
+// TODO 2–4: called when the user clicks "Add"
+function onAdd() {
+  // Step 2: read the inputs (strings) and convert them to numbers
+  const textA = getInput("a");
+  const textB = getInput("b");
+  const a = Number(textA);
+  const b = Number(textB);
+
+  // Step 3: reject empty boxes (Number("") is 0) and non-numbers
+  if (textA === "" || textB === "" || isNaN(a) || isNaN(b)) {
+    showResult("Please enter two numbers.", "error");
+  } else {
+    // Step 4: show the result with a template string
+    showResult(`${a} + ${b} = ${sum(a, b)}`, "ok");
+  }
+}
+</script>
+</body>
+</html>

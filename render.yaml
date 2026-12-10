@@ -1,0 +1,7 @@
+# Render Blueprint: one free static site served straight from this repo.
+services:
+  - type: web
+    name: gin446-labs
+    runtime: static
+    buildCommand: ""
+    staticPublishPath: .

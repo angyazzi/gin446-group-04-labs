@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch06 Exercise – Sum of Two Numbers | GIN446</title>
+<meta name="description" content="GIN446 – Web Programming lab reports – Angy Azzi">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script><script>window.addEventListener("DOMContentLoaded",()=>{if(window.hljs)document.querySelectorAll("pre code[class*=language-]").forEach(e=>hljs.highlightElement(e));});</script>
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <a class="home" href="../../index.html">GIN446 <span>· Web Programming</span></a>
+  <nav aria-label="Site"><a href="../../index.html#labs">All labs</a></nav>
+</div></header>
+<main>
+<section class="lab-head"><div class="wrap">
+  <p class="crumb"><a href="../../index.html">← All labs</a></p>
+  <p class="num">Ch06 Exercise</p>
+  <h1>Sum of Two Numbers</h1>
+  <p class="summary">Reading two inputs, converting them to numbers, rejecting empty or invalid values, and showing the result with a template string.</p>
+  <ul class="meta"><li><strong>Chapter 6 · JavaScript 1</strong></li><li>Angy Azzi</li></ul>
+  <div class="actions"><a class="btn primary" href="demo/index.html" target="_blank" rel="noopener">Try the calculator ↗</a></div>
+</div></section>
+<div class="wrap layout">
+  <aside class="toc"><p>On this page</p><ol><li><a href="#objective">Objective</a></li><li><a href="#completed-blanks">Completed blanks</a></li><li><a href="#final-code">Final code</a></li><li><a href="#test-results">Test results</a></li></ol></aside>
+  <article class="report">
+<h2 id="objective">Objective</h2>
+<p>Complete <code>sum(a, b)</code> and <code>onAdd()</code> so that clicking <strong>Add</strong> shows the sum of the two inputs in a green box (class <code>ok</code>), or the message <em>“Please enter two numbers.”</em> in a red box (class <code>error</code>) when an input is empty or not a number.</p>
+<div class="preview">
+  <div class="preview-bar">
+    <div class="dots"><i></i><i></i><i></i></div>
+    <div class="sizes" role="group" aria-label="Preview width">
+      <button type="button" data-width="100%" aria-pressed="true">Desktop</button>
+      <button type="button" data-width="768" aria-pressed="false">Tablet</button>
+      <button type="button" data-width="375" aria-pressed="false">Phone</button>
+    </div>
+    <a href="demo/index.html" target="_blank" rel="noopener">Open in a new tab ↗</a>
+  </div>
+  <div class="preview-stage"><iframe src="demo/index.html" title="Live demo: Sum of Two Numbers" loading="lazy"></iframe></div>
+</div>
+<h2 id="completed-blanks">Completed blanks</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Step</th>
+<th>Blank</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td><code>return ___;</code></td>
+<td><code>return a + b;</code></td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td><code>getInput(___)</code></td>
+<td><code>getInput("b")</code></td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td><code>const b = ___;</code></td>
+<td><code>const b = Number(textB);</code></td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td><code>... \|\| isNaN(a) \|\| ___</code></td>
+<td><code>isNaN(b)</code></td>
+</tr>
+<tr class="odd">
+<td>4</td>
+<td><code>`${a} + ${b} = ${ ___ }`</code></td>
+<td><code>sum(a, b)</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="final-code">Final code</h2>
+<pre><code class="language-js">/* ===== YOUR CODE ===== */
+// TODO 1: return the sum of a and b
+function sum(a, b) {
+  return a + b;
+}
+
+// TODO 2–4: called when the user clicks &quot;Add&quot;
+function onAdd() {
+  // Step 2: read the inputs (strings) and convert them to numbers
+  const textA = getInput(&quot;a&quot;);
+  const textB = getInput(&quot;b&quot;);
+  const a = Number(textA);
+  const b = Number(textB);
+
+  // Step 3: reject empty boxes (Number(&quot;&quot;) is 0) and non-numbers
+  if (textA === &quot;&quot; || textB === &quot;&quot; || isNaN(a) || isNaN(b)) {
+    showResult(&quot;Please enter two numbers.&quot;, &quot;error&quot;);
+  } else {
+    // Step 4: show the result with a template string
+    showResult(`${a} + ${b} = ${sum(a, b)}`, &quot;ok&quot;);
+  }
+}</code></pre>
+<p>The provided helpers <code>getInput(id)</code> and <code>showResult(text, cssClass)</code> are unchanged.</p>
+<h2 id="test-results">Test results</h2>
+<h3 id="console-tests-of-sum">Console tests of <code>sum</code></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Call</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>sum(5, 2)</code></td>
+<td><code>7</code></td>
+</tr>
+<tr class="even">
+<td><code>sum(2.5, -4)</code></td>
+<td><code>-1.5</code></td>
+</tr>
+<tr class="odd">
+<td><code>sum("5", "2")</code></td>
+<td><code>"52"</code> (strings concatenate)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="page-tests-of-onadd">Page tests of <code>onAdd</code></h3>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>First number</th>
+<th>Second number</th>
+<th>Displayed</th>
+<th>Class</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>5</td>
+<td>2</td>
+<td>5 + 2 = 7</td>
+<td>ok (green)</td>
+<td><span class="pass">Pass</span></td>
+</tr>
+<tr class="even">
+<td>2.5</td>
+<td>-4</td>
+<td>2.5 + -4 = -1.5</td>
+<td>ok (green)</td>
+<td><span class="pass">Pass</span></td>
+</tr>
+<tr class="odd">
+<td>0</td>
+<td>0</td>
+<td>0 + 0 = 0</td>
+<td>ok (green)</td>
+<td><span class="pass">Pass</span></td>
+</tr>
+<tr class="even">
+<td>abc</td>
+<td>3</td>
+<td>Please enter two numbers.</td>
+<td>error (red)</td>
+<td><span class="pass">Pass</span></td>
+</tr>
+<tr class="odd">
+<td>(empty)</td>
+<td>3</td>
+<td>Please enter two numbers.</td>
+<td>error (red)</td>
+<td><span class="pass">Pass</span></td>
+</tr>
+</tbody>
+</table></div>
+<p>All five test cases from the guide give the expected result.</p>
+<div class="callout note">
+<p>
+The course starter page (<code>sum_starter.html</code>) wasn’t in the files, so the demo above rebuilds its two helpers around the submitted code. The code from the report is used unchanged.
+</p>
+</div>
+
+<nav class="pager" aria-label="Other labs"><a class="prev" href="../lab04-css-grid/index.html"><small>← Lab 04</small>AI-Assisted CSS Grid</a><a class="next" href="../lab05-js-quiz/index.html"><small>Lab 05 →</small>Five-Question JavaScript Quiz</a></nav>
+  </article>
+</div>
+</main>
+<footer class="site"><div class="wrap">
+  <span>GIN446 – Web Programming · Fall 2026 (202710)</span>
+  <span>Angy Azzi</span>
+</div></footer>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

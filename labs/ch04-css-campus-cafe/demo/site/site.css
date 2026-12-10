@@ -1,0 +1,137 @@
+/* Campus Cafe - site.css (shared by index.html and components.html)
+   Chapter 4 - Assign 1 (steps 1-4) and Assign 2 (steps 5-8) */
+
+/* Step 1: design tokens and base rules */
+:root {
+  --ink: #1b1e3f;
+  --brand: #ff5e5b;
+  --accent: #4451c8;
+  --paper: #f6f7fb;
+  --line: #dfe3f3;
+  --muted: #5f6486;
+  --radius: 10px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--paper);
+}
+img { display: block; max-width: 100%; }
+
+/* Step 2: header and navigation */
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 28px;
+  background: var(--ink);
+}
+.brand { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 700; font-size: 1.2rem; text-decoration: none; }
+nav ul { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+nav a { display: block; padding: 8px 14px; border-radius: 8px; color: #fff; text-decoration: none; }
+nav a:hover { background: rgba(255, 255, 255, .16); }
+nav a[aria-current="page"] { background: var(--brand); }
+
+/* Step 3: hero band */
+.hero {
+  padding: 44px 28px;
+  color: #fff;
+  background: linear-gradient(120deg, var(--accent), var(--ink));
+}
+.hero h1 { margin: 0 0 6px; font-size: 2.1rem; }
+.hero p { margin: 0; font-size: 1.1rem; opacity: .92; }
+
+/* Step 4: two-column layout with a footer that stays at the bottom */
+.page {
+  flex: 1;
+  display: flex;
+  gap: 28px;
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 28px;
+}
+.page > main { flex: 3; min-width: 0; }
+.page > aside {
+  flex: 1;
+  min-width: 0;
+  align-self: flex-start;
+  padding: 4px 20px 14px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.special {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 14px;
+  padding: 4px 18px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.special h3 { margin: 10px 0 0; }
+.special p { margin: 2px 0 10px; color: var(--muted); }
+.price { font-weight: 700; font-size: 1.2rem; color: var(--brand); }
+.site-footer { padding: 16px 28px; text-align: center; background: var(--ink); color: #c9cef0; }
+.site-footer p { margin: 0; }
+
+/* Step 5: buttons */
+.btn {
+  display: inline-block;
+  padding: 9px 18px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--ink); }
+.btn-outline { background: transparent; border-color: var(--accent); color: var(--accent); }
+.btn-outline:hover { background: var(--accent); color: #fff; }
+
+/* Step 6: alerts and badge */
+.alert { margin: 0 0 10px; padding: 12px 16px; border: 1px solid; border-radius: var(--radius); }
+.alert-info { background: #e8efff; border-color: #a9bdf5; color: #23348f; }
+.alert-success { background: #e4f6ec; border-color: #98d6b0; color: #1a6a3c; }
+.alert-warn { background: #fff4d9; border-color: #f0cd7a; color: #7a5200; }
+.badge { display: inline-block; padding: 2px 10px; border-radius: 999px; background: #e9edff; color: var(--accent); font-size: .8rem; font-weight: 700; vertical-align: middle; }
+
+/* Step 7: table with zebra stripes */
+.table { width: 100%; border-collapse: collapse; background: #fff; }
+.table th, .table td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--line); }
+.table thead th { background: var(--ink); color: #fff; }
+.table tbody tr:nth-of-type(even) { background: #f1f3fa; }
+
+/* Step 8: form and component page layout */
+.components { display: flex; gap: 24px; align-items: flex-start; }
+.components > div { flex: 1; min-width: 0; }
+.panel { margin-bottom: 18px; padding: 4px 20px 18px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); }
+.form label { display: block; margin: 12px 0 4px; font-weight: 700; }
+.form input, .form select, .form textarea {
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid #b9bfe0;
+  border-radius: 8px;
+  font: inherit;
+}
+.form input:focus, .form select:focus, .form textarea:focus { outline: 3px solid rgba(68, 81, 200, .35); border-color: var(--accent); }
+.form .btn { margin-top: 16px; }
+
+/* Responsive: stack columns below 700px */
+@media (max-width: 700px) {
+  .page, .components { flex-direction: column; }
+  .site-header { flex-direction: column; align-items: flex-start; }
+  nav ul { flex-wrap: wrap; }
+}
