@@ -1,6 +1,6 @@
 # GIN446 – Web Programming · Lab Reports
 
-Angy Azzi · USEK School of Engineering · Fall 2026
+Group 04: Angy Azzi, Dia Maria Dekess, Elsa Bou Kheir · USEK School of Engineering · Fall 2026
 
 A static website with every GIN446 lab and assignment: the full write-up, the code, the screenshots and, where the lab runs in a browser, a live demo.
 

@@ -6,7 +6,8 @@ from pathlib import Path
 SITE = Path(__file__).resolve().parent.parent
 CONTENT = Path(__file__).resolve().parent / "content"
 
-STUDENT = "Angy Azzi"
+STUDENT = "Angy Azzi, Dia Maria Dekess, Elsa Bou Kheir"
+GROUP = "Group 04"
 COURSE = "GIN446 – Web Programming"
 TERM = "Fall 2026 (202710)"
 SCHOOL = "Holy Spirit University of Kaslik (USEK) · School of Engineering"
@@ -104,7 +105,7 @@ def head(title, root, extra=""):
 def foot(root):
     return f"""<footer class="site"><div class="wrap">
   <span>{html.escape(COURSE)} · {TERM}</span>
-  <span>{STUDENT}</span>
+  <span>{GROUP} · {STUDENT}</span>
 </div></footer>
 <script src="{root}assets/site.js"></script>
 </body>
@@ -177,7 +178,7 @@ def lab_page(i, lab):
                   for m in re.finditer(r'<h2 id="([^"]+)">(.*?)</h2>', body))
 
     meta = [f"<li><strong>{lab['chapter']}</strong></li>"]
-    meta.append(f"<li>{'Group work: ' + lab['group'] if lab.get('group') else STUDENT}</li>")
+    meta.append(f"<li>{GROUP}: {STUDENT}</li>")
     if lab.get("date"):
         meta.append(f"<li>{lab['date']}</li>")
 
@@ -228,8 +229,6 @@ def hub():
         tags = ""
         if lab.get("demo") or (lab["slug"] == "lab08-flask" and LAB08_LIVE_URL):
             tags += '<li class="tag live">Live demo</li>'
-        if lab.get("group"):
-            tags += '<li class="tag group">Group work</li>'
         tags += "".join(f'<li class="tag">{html.escape(t)}</li>' for t in lab["tags"])
         cards.append(f"""<li><a class="lab-card" href="labs/{lab['slug']}/index.html">
   <div class="row"><span class="num">{lab['num']}</span><span class="chapter">{lab['chapter']}</span></div>
@@ -245,7 +244,7 @@ def hub():
   <h1>Web Programming lab reports</h1>
   <p class="lead">Every lab and assignment of the course, from HTTP in DevTools to server-side validation with Flask. Each page has the full write-up, the code, the screenshots, and a live demo where the lab runs in the browser.</p>
   <dl class="facts">
-    <div><dt>Student</dt><dd>{STUDENT}</dd></div>
+    <div><dt>{GROUP}</dt><dd>{STUDENT}</dd></div>
     <div><dt>Course</dt><dd>{html.escape(COURSE)}</dd></div>
     <div><dt>School</dt><dd>USEK · School of Engineering</dd></div>
     <div><dt>Labs</dt><dd>{len(LABS)} reports · {live} live demos</dd></div>
